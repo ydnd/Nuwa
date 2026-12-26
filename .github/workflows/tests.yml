@@ -16,7 +16,8 @@ jobs:
       - name: Install core and test dependencies
         run: |
           python -m venv .venv
-          .\.venv\Scripts\python.exe -m pip install -e ".[test]"
+          .\.venv\Scripts\python.exe -m pip install -e ".[test]" "numpy==2.3.5" "opencv-python==4.11.0.86" "onnxruntime==1.22.1" "pypdfium2==5.13.0" "reportlab==5.1.3"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\.venv\Scripts\python.exe -m pip check
       - name: Run offline tests
         run: .\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests
@@ -28,5 +29,14 @@ jobs:
       - name: Convert synthetic Chinese document with OCR
         run: |
           .\.venv\Scripts\python.exe -X utf8 -m examples.sample
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\.venv\Scripts\python.exe -X utf8 -m paperword sample.pdf --report review.json
-          .\.venv\Scripts\python.exe -X utf8 -c "from docx import Document; d=Document('sample.docx'); assert [(len(t.rows),len(t.columns)) for t in d.tables]==[(4,4),(2,2)]; assert [c.text for c in d.tables[0].rows[2].cells[1:]]==['3','8000','24000']"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          from examples.sample import check_conversion
+          try:
+              check_conversion("sample.docx")
+          except AssertionError as exc:
+              print(f"::error title=Sample conversion::{exc}")
+              raise
+          '@ | .\.venv\Scripts\python.exe -X utf8 -

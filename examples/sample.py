@@ -31,10 +31,19 @@ def fixture(path):
             s.line(x,8,x,168)
         for y in range(8,169,40):
             s.line(8,y,448,y)
-        s.setFont(font,15)
+        # PDFium substitutes the unembedded CID font differently across
+        # Windows installations. Embed the same glyphs for OCR amounts.
+        from reportlab.pdfbase.ttfonts import TTFont
+        import reportlab
+        vera = Path(reportlab.__file__).parent / "fonts" / "Vera.ttf"
+        pdfmetrics.registerFont(TTFont("SampleDigits", str(vera)))
         for i,row in enumerate([("设备名称","数量","单价","合计"),("网络设备","12","1250","15000"),
                                  ("服务器","3","8000","24000"),("投影仪","5","2000","10000")]):
             for x,text in zip((83,203,298,398),row):
+                if text.isdecimal():
+                    s.setFont("SampleDigits", 16)
+                else:
+                    s.setFont(font, 15)
                 s.drawCentredString(x,143-40*i,text)
 
     def icon(s):
@@ -65,6 +74,20 @@ def fixture(path):
     s.drawImage(logo,411,273,39,39)
     s.drawString(75,217,"请复核数量与单价后提交。")
     s.save()
+
+
+def check_conversion(path):
+    """Check the original table shapes and every numeric cell of the sample."""
+    from docx import Document
+    doc = Document(path)
+    shapes = [(len(t.rows), len(t.columns)) for t in doc.tables]
+    if shapes != [(4, 4), (2, 2)]:
+        raise AssertionError(f"Expected a 4x4 OCR table and a 2x2 native table, got {shapes}")
+    expected = [["12", "1250", "15000"], ["3", "8000", "24000"], ["5", "2000", "10000"]]
+    actual = [[cell.text for cell in row.cells[1:]] for row in doc.tables[0].rows[1:]]
+    if actual != expected:
+        raise AssertionError(f"Sample OCR values differ: expected {expected}, got {actual}")
+    print("Both sample tables and all nine numeric cells verified.")
 
 
 if __name__ == "__main__":
