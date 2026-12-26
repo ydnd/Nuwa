@@ -1,0 +1,316 @@
+转换设置	Settings	変換設定	Настройки	변환 설정
+页码、扫描识别、公式与照片校正	Pages, OCR, equations and photo correction	ページ、OCR、数式、写真補正	Страницы, OCR, формулы и коррекция фото	페이지, OCR, 수식 및 사진 보정
+继续修订	Resume editing	編集を再開	Продолжить правку	이어서 편집
+选择本机转换过的 DOCX，继续上次的修订	Resume edits to a DOCX created on this computer	このPCで変換したDOCXの編集を再開	Продолжить правку DOCX, созданного на этом компьютере	이 컴퓨터에서 변환한 DOCX를 이어서 편집합니다
+选择 PDF 或照片	Choose PDFs or images	PDFや写真を選択	Выбрать PDF или фото	PDF 또는 사진 선택
+拖入 PDF 或照片	Drop PDFs or photos here	PDFや写真をドロップ	Перетащите PDF или фото	PDF나 사진을 끌어 놓으세요
+支持批量转换 PDF、JPG 和 PNG 为 Word	Convert PDF, JPG and PNG files to Word in batches	PDF・JPG・PNGをまとめてWordに変換	Пакетное преобразование PDF, JPG и PNG в Word	PDF, JPG, PNG를 한 번에 Word로 변환
+选择文件	Choose files	ファイルを選択	Выбрать файлы	파일 선택
+文件列表	Files	ファイル	Файлы	파일 목록
+0 份	0	0 件	0	0개
+{0} 份	{0}	{0} 件	{0}	{0}개
+添加文件	Add files	追加	Добавить	파일 추가
+清空列表，磁盘文件保持不变	Clear the list without deleting files	ファイルを削除せずに一覧をクリア	Очистить список, сохранив файлы на диске	디스크의 파일은 그대로 두고 목록만 비웁니다
+清空	Clear	全消去	Очистить	비우기
+移除选中项，磁盘文件保持不变（Delete）	Remove selection from this list only (Delete)	選択項目を一覧から除外（Delete）	Убрать выбранное из списка (Delete)	선택한 항목을 목록에서만 제거합니다 (Delete)
+移除	Remove	除外	Убрать	제거
+按当前设置仅转换选中项，保留已有成稿	Convert just this item again and keep earlier results	選択中の項目だけを再変換し、既存の文書は保持	Повторить только для выбранного файла, сохранив предыдущий результат	기존 결과를 유지하고 선택한 파일만 다시 변환합니다
+重转此项	Convert again	再変換	Повторить	다시 변환
+重试此项	Retry	再試行	Повторить	재시도
+打开成稿所在文件夹	Show the output folder	出力先を開く	Открыть папку с результатом	결과 폴더 열기
+打开目录	Folder	フォルダー	Папка	폴더 열기
+在窗口内查看初稿的复核清单	View checks for the initial conversion	初回変換の確認リストを表示	Проверки исходного результата	처음 변환한 문서의 검토 목록을 표시합니다
+复核清单	Checklist	確認リスト	Проверки	검토 목록
+打开成稿	Open DOCX	文書を開く	Открыть DOCX	문서 열기
+逐页对照与修订	Compare & edit	比較と編集	Сверить	비교 및 편집
+收起设置（Esc）	Close settings (Esc)	設定を閉じる（Esc）	Закрыть настройки (Esc)	설정 닫기 (Esc)
+收起设置	Close settings	設定を閉じる	Закрыть настройки	설정 닫기
+PDF 页码	PDF pages	PDFのページ	Страницы PDF	PDF 페이지
+指定 PDF 页码	Select PDF pages	PDFのページを指定	Выбор страниц PDF	PDF 페이지 지정
+留空转换全部，指定页码如 1, 3-6	Leave blank for all pages or enter 1, 3-6	全ページは空欄。指定例 1, 3-6	Все страницы или диапазон 1, 3-6	비워 두면 전체, 예시 1, 3-6
+全部页，或输入 1, 3-6	All pages or 1, 3-6	すべて、または 1, 3-6	Все или 1, 3-6	전체 또는 1, 3-6
+扫描件识别	Text recognition	文字認識	Распознавание текста	텍스트 인식
+自动识别扫描页	Detect scans automatically	スキャンを自動検出	Автоопределение	스캔 페이지 자동 감지
+关闭 OCR	OCR off	OCRオフ	Без OCR	OCR 끄기
+所有页面使用 OCR	OCR on every page	全ページでOCR	OCR всех страниц	모든 페이지에 OCR 적용
+快速草稿 · PP-OCRv6 Tiny	Draft · PP-OCRv6 Tiny	下書き · PP-OCRv6 Tiny	Черновик · PP-OCRv6 Tiny	초안 · PP-OCRv6 Tiny
+智能加速 · 数字复读	Fast with number checks	高速・数字を再確認	Ускорение с проверкой чисел	고속 인식 및 숫자 재확인
+公式处理	Equations	数式	Формулы	수식 처리
+优先可编辑会尝试识别独立扫描等式，请核对每个符号。	Editable mode tries to read standalone equations. Check each symbol.	編集優先では独立した数式の認識を試みます。記号を確認してください。	При распознавании отдельных формул проверьте все символы.	편집 우선 모드에서는 독립된 수식을 인식합니다. 기호를 확인하세요.
+常规排版	Standard	標準	Стандартно	기본
+优先可编辑	Prefer editable equations	編集を優先	С правкой формул	편집 가능한 수식 우선
+保留原图	Keep as images	画像を保持	Оставить как рисунки	이미지로 유지
+只对 PDF 内的拍照页校正透视、弯曲和明暗。	Correct perspective, curvature and lighting in photographed PDF pages.	PDF内の写真ページの傾き、湾曲、明るさを補正。	Коррекция перспективы, изгиба и освещения на фото внутри PDF.	PDF 속 사진의 원근, 굴곡과 밝기를 보정합니다.
+PDF 拍照校正	Correct photos in PDFs	PDF内の写真を補正	Коррекция фото в PDF	PDF 내 사진 보정
+截图或校正结果不理想时可取消勾选后重转。	Turn off for screenshots or if correction distorts the image.	スクリーンショットや補正が合わない場合はオフにしてください。	Отключите для снимков экрана или при искажениях.	스크린샷이거나 보정 결과가 좋지 않으면 끄세요.
+自动校正 JPG 和 PNG 照片	Auto-correct JPG and PNG	JPG・PNGを自動補正	Автокоррекция JPG и PNG	JPG 및 PNG 자동 보정
+每张图片生成一份 Word。转换截图时可关闭照片校正。	One DOCX per image. For screenshots, try disabling correction.	画像ごとに1つのDOCXを作成。画面キャプチャは補正をオフにできます。	Каждое фото станет отдельным DOCX. Для снимков экрана можно отключить коррекцию.	이미지당 DOCX 하나를 만듭니다. 스크린샷은 보정을 끌 수 있습니다.
+排版方式	Layout	レイアウト	Режим	레이아웃
+本地转换	Local conversion	ローカル変換	Локально	로컬 변환
+独立精校 · LibreOffice	LibreOffice layout	LibreOffice 補正	LibreOffice	LibreOffice 보정
+快速精校 · Word	Word · Quick	Word · 高速補正	Word · Быстро	Word · 빠른 보정
+完整精校 · Word	Word · Full	Word · 詳細補正	Word · Точно	Word · 정밀 보정
+自动选择 · 优先 Word	Auto · Prefer Word	自動 · Word 優先	Авто · Сначала Word	자동 · Word 우선
+保存到	Save to	保存先	Сохранить в	저장 위치
+恢复保存到各自的原文件夹	Save next to each original	各原本と同じ場所に戻す	Сохранять рядом с оригиналом	각 원본 폴더에 저장
+还原	Reset	元に戻す	Сброс	초기화
+更改保存目录	Choose output folder	保存先を変更	Выбрать папку	저장 폴더 변경
+原文件夹	Source folder	元のフォルダー	Исходная папка	원본 폴더
+文件仅在本机处理	Processed on this device	このPC内で処理	Обработка на устройстве	이 기기에서만 처리
+开始转换	Convert	変換する	Преобразовать	변환 시작
+界面语言	Language	表示言語	Язык	표시 언어
+图片	IMG	画像	Фото	사진
+本份完成后停止	Stop after this file	この後停止	После файла стоп	현재 파일 후 중지
+正在收尾	Finishing…	終了処理中…	Завершение…	마무리 중…
+重试失败 {0} 份	Retry {0} failed	失敗した{0}件を再試行	Повторить ({0})	실패한 {0}개 재시도
+全部重新转换	Convert all again	すべて再変換	Повторить все	모두 다시 변환
+转换剩余 {0} 份	Convert remaining ({0})	残り{0}件を変換	Осталось ({0})	나머지 {0}개 변환
+等待转换	Waiting	待機中	В очереди	대기 중
+单独生成一份 Word	One Word file per image	画像ごとに1文書	Отдельный DOCX	이미지당 문서 한 개
+已修订	Edited	編集済み	Изменено	편집됨
+读取中	Reading	読込中	Чтение	읽는 중
+转换失败	Failed	失敗	Ошибка	변환 실패
+未存记录	No history	履歴なし	Нет записи	기록 없음
+仅图片	Image only	画像のみ	Рисунок	이미지만
+部分仅图片	Some images	一部画像	Есть фото	일부 이미지
+请核对照片	Check photo	写真要確認	Проверить	사진 확인
+已完成	Done	完了	Готово	완료
+已停止	Stopped	停止しました	Остановлено	중지됨
+已完成 {0} 份	Completed {0}	{0}件完了	Готово {0}	{0}개 완료
+失败 {0} 份，双击查看详情	{0} failed. Double-click for details.	{0}件失敗。ダブルクリックで詳細を表示。	Ошибок {0}. Дважды щёлкните для подробностей.	{0}개 실패. 두 번 클릭하여 자세히 확인하세요.
+双击查看对照	Double-click to compare	ダブルクリックで比較	Дважды щёлкните для сравнения	두 번 클릭하여 비교
+已添加 {0} 份	Added {0}	{0}件追加	Добавлено {0}	{0}개 추가
+重复 {0} 份	Skipped {0} duplicates	重複{0}件	Дубликатов {0}	{0}개 중복
+无法添加 {0} 份。支持 PDF、JPG、PNG	Skipped {0}. Use PDF, JPG or PNG.	{0}件追加できません。PDF、JPG、PNGに対応。	Пропущено {0}. Поддерживаются PDF, JPG, PNG.	{0}개를 추가할 수 없습니다. PDF, JPG, PNG를 사용하세요.
+请输入有效页码，如 1,3-6	Enter a valid range such as 1,3-6	有効なページ範囲を入力してください（例 1,3-6）	Введите страницы, например 1,3-6	올바른 페이지를 입력하세요. 예시 1,3-6
+准备转换	Preparing	準備中	Подготовка	준비 중
+正在准备转换引擎	Starting converter	変換エンジンを起動中	Запуск конвертера	변환 엔진 시작 중
+正在生成文档并核对内容	Creating and checking DOCX	文書を作成して確認中	Создание и проверка DOCX	문서 생성 및 확인 중
+正在回印和校正排版	Checking the rendered layout	レイアウトを確認中	Проверка вёрстки	레이아웃 확인 중
+已识别扫描页 {0}	Recognized scan {0}	スキャン{0}ページを認識	Распознана стр. {0}	스캔 {0}페이지 인식
+已解析第 {0} 页	Read page {0}	{0}ページを解析	Прочитана стр. {0}	{0}페이지 분석
+{0} 页	{0} pp.	{0}ページ	Стр. {0}	{0}쪽
+{0} 秒	{0} s	{0}秒	{0} с	{0}초
+回印 {0} 页	Rendered {0} pp.	出力{0}ページ	После вёрстки {0}	렌더링 {0}쪽
+复核 {0} 项	Check {0} items	要確認{0}件	Проверить {0}	검토 {0}건
+无优先复核项	No priority checks	優先確認なし	Нет срочных проверок	우선 검토 없음
+{0} 页正文不可编辑	Image-only pages ({0})	画像のみ{0}ページ	Без текста ({0})	편집 불가 {0}쪽
+无需 Office。直接生成可编辑文档并核对内容，适合批量处理。	Creates editable DOCX files locally without Office. Good for batches.	Officeなしで編集可能なDOCXを作成。一括処理に適しています。	Создаёт DOCX без Office. Подходит для пакетной обработки.	Office 없이 편집 가능한 DOCX를 만듭니다. 일괄 처리에 적합합니다.
+使用本机 LibreOffice 回印校正。用 Word 打开时分页可能变化。	Checks layout using LibreOffice. Page breaks may differ in Word.	LibreOfficeでレイアウトを確認。Wordでは改ページが変わる場合があります。	Проверка в LibreOffice. В Word разбивка на страницы может отличаться.	LibreOffice로 보정합니다. Word에서 페이지가 달라질 수 있습니다.
+后台调用桌面 Word 回印校正。无需安装插件，适合日常材料。	Checks everyday documents with desktop Word. No add-in needed.	デスクトップ版Wordで確認。アドインは不要です。	Проверка в настольном Word. Надстройка не нужна.	데스크톱 Word로 보정합니다. 추가 기능이 필요 없습니다.
+后台调用桌面 Word 比较多种版式，适合重要表单。无需安装插件。	Compares layouts with desktop Word. Best for forms. No add-in needed.	デスクトップ版Wordで複数の配置を比較。帳票向き。アドインは不要です。	Сравнивает варианты в Word. Подходит для бланков. Надстройка не нужна.	Word로 여러 레이아웃을 비교합니다. 서식 문서에 적합하며 추가 기능이 필요 없습니다.
+优先使用 Word 快速精校。启动失败时尝试 LibreOffice，均不可用时本地转换。	Tries Word, then LibreOffice, then local conversion.	Word、LibreOffice、ローカル変換の順に試します。	Сначала Word, затем LibreOffice, затем локальный режим.	Word, LibreOffice, 로컬 변환 순서로 시도합니다.
+未检测到桌面 Word。可选自动选择或本地转换。网页版无法用于本机精校。	Desktop Word not found. Choose Auto or Local. Word for the web cannot check layout here.	デスクトップ版Wordがありません。自動またはローカル変換を選択してください。Web版は使えません。	Настольный Word не найден. Выберите автоматический или локальный режим. Веб-версия не подходит.	데스크톱 Word가 없습니다. 자동 또는 로컬을 선택하세요. 웹 버전은 지원하지 않습니다.
+OCR 已关闭。扫描页和照片将保留为图片，正文不可编辑。	OCR is off. Scans and photos remain images with no editable text.	OCRがオフのため、スキャンと写真は画像のままです。	OCR отключён. Сканы и фото останутся изображениями.	OCR이 꺼져 있어 스캔과 사진의 텍스트를 편집할 수 없습니다.
+草稿可能漏字或串列。重要金额请使用自动识别。	Draft may skip text or mix columns. Use automatic recognition for amounts.	下書きでは文字抜けや列混在の可能性があります。金額は自動認識を推奨します。	Черновик может пропустить текст или смешать столбцы. Для сумм выберите авторежим.	초안은 글자가 빠지거나 열이 섞일 수 있습니다. 금액은 자동 인식을 사용하세요.
+未安装增强版面模型，使用基础识别。请检查分栏和公式。	Using basic layout detection. Check columns and equations.	基本モデルを使用中。段組みと数式を確認してください。	Работает базовая модель. Проверьте колонки и формулы.	기본 모델을 사용합니다. 단과 수식을 확인하세요.
+先快速识别，再复读数字和低置信行。密集数字页可能更慢。	Rechecks numbers and uncertain lines. Dense tables can take longer.	数字と不確かな行を再確認。数値が多いと時間がかかります。	Повторная проверка чисел и спорных строк может замедлить обработку.	숫자와 불확실한 줄을 재확인합니다. 숫자가 많으면 느려질 수 있습니다.
+请拍全四边，避开反光。转换后请核对小字、金额和页边。	Include all four corners and avoid glare. Check fine print, amounts and edges.	四隅を入れ、反射を避けてください。細字、金額、端を確認してください。	Снимайте все углы без бликов. Проверьте мелкий текст, суммы и края.	네 모서리를 담고 반사를 피하세요. 작은 글씨, 금액과 가장자리를 확인하세요.
+只输出 Word 成稿，同名文件自动编号。继续修订时直接选择成稿。	One DOCX per file. Name conflicts get a number. Reopen the DOCX to resume.	1ファイルにつきDOCXを1つ作成。同名なら連番を付けます。再開時はDOCXを選択します。	Один DOCX на файл. При совпадении имён добавится номер. Для правки выберите DOCX.	파일당 DOCX 하나를 만들고 이름이 같으면 번호를 붙입니다. 편집은 DOCX를 선택하세요.
+快速草稿 · 需安装 Tiny 模型	Draft · Tiny required	下書き · Tiny が必要	Черновик · нужен Tiny	초안 · Tiny 필요
+智能加速 · 需安装 Tiny 模型	Fast · Tiny required	高速 · Tiny が必要	Ускорение · нужен Tiny	고속 · Tiny 필요
+PDF 和照片	PDF and images	PDFと写真	PDF и фото	PDF 및 사진
+PDF 文件	PDF files	PDFファイル	Файлы PDF	PDF 파일
+照片和截图	Photos and screenshots	写真とスクリーンショット	Фото и снимки экрана	사진 및 스크린샷
+成稿目录已移动	Output folder was moved	保存先が移動されました	Папка результата перемещена	저장 폴더가 이동되었습니다
+选择要继续修订的 Word 成稿	Choose a DOCX to resume editing	編集を再開する文書を選択	Выберите DOCX для правки	이어서 편집할 DOCX 선택
+Word 成稿	Word document	Word文書	Документ Word	Word 문서
+旧版修订记录	Legacy session	旧版の履歴	Старая запись	이전 편집 기록
+当前成稿	Current document	現在の文書	Текущий файл	현재 문서
+无法继续修订	Cannot resume editing	編集を再開できません	Не удалось продолжить	편집을 재개할 수 없습니다
+选择转换文件保存位置	Choose an output folder	出力先フォルダーを選択	Выберите папку для сохранения	저장할 폴더 선택
+已另存，复核清单仍对应初稿	Saved separately. The checklist covers the initial draft.	別名で保存しました。確認リストは初稿用です。	Сохранено отдельно. Проверки относятся к первой версии.	별도로 저장했습니다. 검토 목록은 초안 기준입니다.
+本份完成后停止，已生成的文件会保留	Stopping after this file. Completed files are kept.	処理中のファイルが終わると停止します。作成済み文書は保持されます。	Остановка после этого файла. Готовые файлы сохранятся.	현재 파일 완료 후 중지합니다. 완료된 파일은 유지됩니다.
+正在转换。可点右下角按钮，在本份完成后停止。	Conversion in progress. Use the bottom-right button to stop after this file.	変換中です。右下のボタンでこのファイルの後に停止できます。	Идёт обработка. Нажмите кнопку справа внизу для остановки после файла.	변환 중입니다. 오른쪽 아래 버튼으로 현재 파일 완료 후 중지할 수 있습니다.
+文件已移动或删除，请重新转换	File moved or deleted. Convert again.	ファイルが移動または削除されました。再変換してください。	Файл удалён или перемещён. Повторите преобразование.	파일이 이동 또는 삭제되었습니다. 다시 변환하세요.
+初稿复核清单	Initial checklist	初稿の確認リスト	Проверки первой версии	초안 검토 목록
+另存清单…	Save list…	リストを保存…	Сохранить список…	목록 저장…
+关闭	Close	閉じる	Закрыть	닫기
+文本文件	Text file	テキストファイル	Текстовый файл	텍스트 파일
+无法保存清单	Cannot save checklist	リストを保存できません	Не удалось сохранить список	목록 저장 실패
+请先在项目目录创建 .venv 并安装依赖。	Create .venv and install dependencies first.	.venvを作成して依存関係をインストールしてください。	Создайте .venv и установите зависимости.	.venv를 만들고 의존성을 설치하세요.
+找不到转换引擎。请将 PaperWordEngine 文件夹放回 女娲.exe 所在目录。	Restore the PaperWordEngine folder next to 女娲.exe.	PaperWordEngineを女娲.exeと同じ場所に戻してください。	Верните папку PaperWordEngine рядом с 女娲.exe.	PaperWordEngine 폴더를 女娲.exe 옆에 두세요.
+缺少输出文件，请检查目标目录。	No output file. Check the destination.	出力がありません。保存先を確認してください。	Нет результата. Проверьте папку.	결과가 없습니다. 저장 폴더를 확인하세요.
+引擎未完成转换。	Conversion did not finish.	変換が完了しませんでした。	Преобразование прервано.	변환이 완료되지 않았습니다.
+女娲 · 逐页对照与修订	女娲 · Compare & edit	女娲 · 比較と編集	女娲 · Сверка	女娲 · 비교 및 편집
+逐页对照	Compare	比較	Сверка	페이지 비교
+上一页	Prev	前へ	Назад	이전
+输入转换后的顺序页，按 Enter 跳转	Enter the converted page number and press Enter	変換後のページ番号を入力してEnter	Введите номер страницы результата и нажмите Enter	변환 후 페이지 번호를 입력하고 Enter를 누르세요
+下一页	Next	次へ	Далее	다음
+恢复适宽	Fit to width	幅に合わせる	По ширине	너비 맞춤
+适宽	Fit	幅に合わせる	Вписать	맞춤
+同步滚动	Sync	同期	Синхр.	동기화
+跳到下一张有疑点的原稿页，略过常规数字提示，末尾从头查找	Go to the next priority page and wrap at the end	優先確認のある次のページへ。末尾で先頭に戻ります	Следующая страница с важной проверкой по кругу	우선 검토가 있는 다음 페이지로 순환 이동
+下一疑点页	Next alert	次の要確認	К ошибке	다음 검토
+放大并定位选中的原件文字	Zoom to this text in the source	原本の選択部分を拡大	Увеличить фрагмент в оригинале	원본에서 선택한 텍스트 확대
+放大定位	Locate	位置を表示	Найти	위치 보기
+PDF 原件	Original PDF	元のPDF	Исходный PDF	원본 PDF
+换页	Switch page	ページ切替	Лист	페이지 전환
+全部文字	All text	全テキスト	Весь текст	모든 텍스트
+优先复核	Priority	優先確認	Важное	우선 검토
+全部提示	All alerts	全通知	Замечания	모든 알림
+修订文字	Edit text	文字の編集	Правка	텍스트 편집
+搜索本页文字、金额或行列	Search text, amounts, rows or columns	文字・金額・行列を検索	Поиск текста, сумм и ячеек	텍스트, 금액, 행이나 열 검색
+在当前列表中循环查看优先复核项	Cycle through priority items	優先確認項目を順に移動	Перебирать важные проверки	우선 검토 항목 순환
+下一疑点	Next alert	次の項目	Далее	다음 항목
+另存并自动重排	Save copy & reflow	別名保存と再配置	Сохранить копию	복사본 저장 및 재배치
+正在读取原件与成稿…	Loading both documents…	原本と文書を読込中…	Загрузка файлов…	원본과 문서를 읽는 중…
+（空白单元格）	(empty cell)	（空のセル）	(пустая ячейка)	(빈 셀)
+找不到成稿	DOCX not found	文書が見つかりません	DOCX не найден	문서를 찾을 수 없습니다
+页码范围为 1 至 {0}	Enter a page from 1 to {0}	1～{0}ページを指定してください	Введите страницу от 1 до {0}	1부터 {0}까지 입력하세요
+正在处理，请完成后关闭	Wait for processing to finish before closing.	処理完了後に閉じてください。	Дождитесь окончания обработки.	처리가 끝나면 닫으세요.
+当前文字尚未保存，确定放弃修改并关闭吗？	Discard unsaved edits and close?	未保存の変更を破棄して閉じますか？	Закрыть без сохранения изменений?	저장하지 않은 변경을 버리고 닫을까요?
+先保存或还原，再切换位置	Save or reset edits before moving on.	移動する前に保存またはリセットしてください。	Сначала сохраните или сбросьте правки.	이동하기 전에 저장하거나 초기화하세요.
+优先复核 {0} 项  ·  常规数字 {1} 项	Priority {0}  ·  Numbers {1}	優先確認 {0}  ·  数字 {1}	Важных {0}  ·  Чисел {1}	우선 검토 {0}  ·  숫자 {1}
+选择文字或单元格	Select text or a cell	文字またはセルを選択	Выберите текст или ячейку	텍스트 또는 셀 선택
+修订	Edit	編集	Правка	편집
+填入候选 {0}，请核对	Try {0} and verify	候補 {0} を入力して確認	Подставить {0} и проверить	후보 {0} 입력 후 확인
+本页没有可修订文字，请查看左侧原件。	No editable text on this page. Check the original.	編集可能な文字がありません。原本を確認してください。	Нет текста для правки. Проверьте оригинал.	편집할 텍스트가 없습니다. 원본을 확인하세요.
+当前筛选下没有可修订的提示。请同时查看页面提示和清单。	No matches for this filter. Check the page alerts and checklist.	該当項目がありません。ページの通知とリストも確認してください。	Нет подходящих элементов. Проверьте страницу и список.	해당 항목이 없습니다. 페이지 알림과 검토 목록을 확인하세요.
+未找到可修订的文字	No matches	該当なし	Ничего не найдено	검색 결과 없음
+第 {0} 页	Page {0}	{0}ページ	Стр. {0}	{0}쪽
+照片原件	Original photo	元の写真	Исходное фото	원본 사진
+成稿文字 · 未回印	Text only · No preview	文字のみ · プレビューなし	Текст без просмотра	텍스트만 · 미리보기 없음
+成稿	Output	変換結果	Результат	결과물
+请对照原件核实金额和表格归属。选中右侧文字即可修改。	Check amounts and table cells against the original. Select text on the right to edit.	金額とセルを原本と照合してください。右の文字を選んで編集できます。	Сверьте суммы и ячейки с оригиналом. Выберите текст справа для правки.	원본의 금액과 표를 확인하세요. 오른쪽 텍스트를 선택하여 편집할 수 있습니다.
+成稿已保留，未能记住本次页码。	Document saved. Could not save position.	文書は保存されましたがページを記録できません。	Файл сохранён, позицию запомнить не удалось.	문서는 저장했지만 위치를 기록하지 못했습니다.
+本机处理	Working locally	ローカル処理中	Обработка	로컬 처리 중
+正在另存和检查分页…	Saving and checking pagination…	保存して改ページを確認中…	Сохранение и проверка страниц…	저장 및 페이지 확인 중…
+正在读取页面，首次对照会调用本机排版软件…	Loading page. First preview may start a local office app…	読込中。初回はローカルのオフィスアプリを起動します…	Загрузка. Для просмотра может запуститься редактор…	페이지 로드 중. 처음에는 로컬 오피스 앱을 실행할 수 있습니다…
+对照引擎已退出，请重新打开	Preview stopped. Reopen the document.	プレビューが終了しました。開き直してください。	Просмотр завершён. Откройте файл снова.	미리보기가 종료되었습니다. 다시 열어주세요.
+未完成，悬停查看详情	Failed. Hover for details.	未完了。詳細はマウスオーバー	Ошибка. Наведите для сведений.	실패. 마우스를 올려 확인하세요.
+正文 {0}	Paragraph {0}	本文 {0}	Абзац {0}	본문 {0}
+表 {0}　{1} 行 {2} 列	Table {0} · R{1} C{2}	表{0}・{1}行{2}列	Табл. {0} · С{1} К{2}	표 {0} · {1}행 {2}열
+第{0}段	¶{0}	第{0}段落	абз. {0}	{0}문단
+无法访问本机应用数据目录。	Cannot access local app data.	ローカルデータにアクセスできません。	Локальные данные недоступны.	로컬 데이터에 접근할 수 없습니다.
+修订记录无效	Invalid edit history	編集履歴が無効です	Недопустимая запись правок	잘못된 편집 기록
+本次修订记录过大。	Edit history is too large.	編集履歴が大きすぎます。	Слишком большая история правок.	편집 기록이 너무 큽니다.
+没有找到这份成稿的本机修订记录。请用原账户选择未移动、未改名的成稿。	No local history found. Use the original account, file name and location.	履歴がありません。元のアカウント、ファイル名、場所で開いてください。	История не найдена. Используйте исходную учётную запись, имя и папку.	기록이 없습니다. 원래 계정으로 원래 이름과 경로의 문서를 여세요.
+记录已损坏或来自其他 Windows 用户，请在原电脑、原账户打开。	Record damaged or owned by another user. Use the original PC and account.	履歴が破損しているか別のユーザー用です。元のPCとアカウントで開いてください。	Запись повреждена или создана другим пользователем. Откройте на исходном ПК и в исходной учётной записи.	기록이 손상되었거나 다른 사용자 기록입니다. 원래 PC와 계정에서 여세요.
+修订记录格式无效	Invalid record format	履歴形式が無効です	Неверный формат записи	잘못된 기록 형식
+文件已移动或删除，请放回原位置。	Restore the file to its original location.	ファイルを元の場所に戻してください。	Верните файл на прежнее место.	파일을 원래 위치에 복원하세요.
+检测明细已变化，无法按旧位置继续修订。	Review data has changed. Cannot resume at the old position.	確認情報が変わり、元の位置から再開できません。	Данные изменены. Продолжить с прежней позиции нельзя.	검토 정보가 변경되어 이전 위치에서 편집할 수 없습니다.
+已保留成稿，未能创建续修记录。	DOCX saved. Unable to save history.	文書は保存されましたが履歴を作成できません。	DOCX сохранён без истории.	문서는 저장했지만 기록을 만들지 못했습니다.
+记录已由其他窗口更新	History changed in another window	別の画面で更新されました	Запись изменена в другом окне	다른 창에서 기록이 변경됨
+PDF 格式无效或文件已损坏，请确认原件能正常打开。	Invalid or damaged PDF. Check that the original opens.	PDFが無効または破損しています。原本を確認してください。	Повреждённый PDF. Проверьте оригинал.	손상된 PDF입니다. 원본이 열리는지 확인하세요.
+PDF 需要密码，当前版本不支持打开受密码保护的文件。	Password-protected PDFs are not supported.	パスワード付きPDFは非対応です。	PDF с паролем не поддерживаются.	암호가 있는 PDF는 지원하지 않습니다.
+此 PDF 的保护方式暂不支持。	Unsupported PDF protection.	未対応のPDF保護形式です。	Защита PDF не поддерживается.	지원하지 않는 PDF 보호 방식입니다.
+无法打开 PDF，请检查文件是否完整。	Cannot open PDF. Check the file.	PDFを開けません。ファイルを確認してください。	Не удалось открыть PDF. Проверьте файл.	PDF를 열 수 없습니다. 파일을 확인하세요.
+读写失败，请关闭已打开的成稿并检查文件夹权限。	Close the DOCX and check folder permissions.	文書を閉じてフォルダーの権限を確認してください。	Закройте DOCX и проверьте права на папку.	문서를 닫고 폴더 권한을 확인하세요.
+可用磁盘空间不足，请更换输出目录或释放空间。	Disk full. Free space or choose another folder.	空き容量が不足しています。保存先を変更してください。	Недостаточно места. Выберите другую папку.	디스크 공간이 부족합니다. 다른 폴더를 선택하세요.
+成稿已在外部修改，请重新转换后再对照。已保留原文件。	The DOCX was changed outside 女娲. Convert again. Existing files are safe.	外部で編集されています。元の文書を保持したまま再変換してください。	DOCX изменён извне. Преобразуйте снова. Файлы сохранены.	외부에서 문서가 변경되었습니다. 원본은 유지됩니다. 다시 변환하세요.
+原件已变化，请重新转换	Original changed. Convert again.	原本が変更されました。再変換してください。	Оригинал изменён. Повторите обработку.	원본이 변경되었습니다. 다시 변환하세요.
+页码超出转换范围	Page out of range	ページが範囲外です	Страница вне диапазона	페이지가 범위를 벗어났습니다
+分页有变化，检查本节的全部成稿页。	Page breaks changed. Review this section.	改ページが変わりました。このセクションを確認してください。	Изменились разрывы страниц. Проверьте раздел.	페이지가 변경되었습니다. 이 구역을 확인하세요.
+跨页表按整节列出，核实所在行后再改。	Check the row before editing a table spanning pages.	複数ページの表は行を確認してから編集してください。	Перед правкой многостраничной таблицы проверьте строку.	여러 페이지 표는 행을 확인한 뒤 편집하세요.
+文字视图无法验证分页。	Text view cannot verify page breaks.	文字表示では改ページを確認できません。	В текстовом виде нельзя проверить страницы.	텍스트 보기에서는 페이지를 확인할 수 없습니다.
+本页仅保留原图，正文不可编辑。	Image only. Text cannot be edited.	画像のみで文字は編集できません。	Только изображение. Текст недоступен для правки.	이미지만 유지되어 텍스트를 편집할 수 없습니다.
+签章只保留原件中的可见外观，数字签名请在原 PDF 中验证。	Only the signature appearance is retained. Verify digital signatures in the original PDF.	署名は見た目のみ保持されます。電子署名は元のPDFで検証してください。	Сохранён только вид подписи. Проверяйте цифровую подпись в исходном PDF.	서명 모양만 유지됩니다. 전자 서명은 원본 PDF에서 확인하세요.
+已另存修订稿。	Edited copy saved.	編集版を保存しました。	Копия сохранена.	수정본을 저장했습니다.
+编辑后 {0} 页，重排后 {1} 页。	After editing {0} pp., after reflow {1} pp.	編集後{0}ページ、再配置後{1}ページ。	После правки {0} стр., после вёрстки {1} стр.	편집 후 {0}쪽, 재배치 후 {1}쪽.
+已校正修改节，并核对相邻版面。	Checked the edited and adjacent sections.	編集箇所と前後を確認しました。	Проверены изменённый и соседние разделы.	변경 구역과 인접 레이아웃을 확인했습니다.
+回印有 {0} 项待复核。	Review {0} preview items.	プレビューで{0}件確認してください。	Проверить пунктов {0}.	미리보기 {0}건을 확인하세요.
+按可用间距估算，未核验分页。	Estimated spacing. Pagination unverified.	間隔から推定。改ページは未確認です。	Разбивка страниц не проверена.	간격 기준 추정치입니다. 페이지는 미확인 상태입니다.
+核对原件	Check original	原本を確認	Сверить с оригиналом	원본 확인
+核对网址	Check URL	URLを確認	Проверьте адрес ссылки	웹 주소 확인
+核对混用字母	Check mixed alphabets	異なる文字種の混在を確認	Проверьте смешение алфавитов	혼용된 문자 확인
+核对目录编号	Check contents entry number	目次の番号を確認	Проверьте номер раздела в оглавлении	목차 번호 확인
+核对数字	Check number	数値を確認	Проверить число	숫자 확인
+识别不确定	Low confidence	認識が不確かです	Неуверенное распознавание	인식 불확실
+疑似漏小数点	Possible missing decimal point	小数点欠落の疑い	Возможно пропущен разделитель	소수점 누락 의심
+已补小数点，请核实	Verify restored decimal point	補った小数点を確認	Проверьте разделитель	복원한 소수점 확인
+印章附近	Near a stamp	印影付近	Рядом с печатью	도장 근처
+检查相邻单元格	Check adjacent cells	隣のセルを確認	Проверьте соседние ячейки	인접 셀 확인
+当前表 {0} 第 {1} 行数量、单价和合计不符，请核对折扣和舍入。	Table {0}, row {1} does not add up. Check discounts and rounding.	表{0}の{1}行目の合計が一致しません。割引と丸めを確認してください。	Таблица {0}, строка {1}. Итог не сходится. Проверьте скидки и округление.	표 {0}의 {1}행 합계가 다릅니다. 할인과 반올림을 확인하세요.
+Word 快速精校	Word · Quick	Word · 高速	Word · Быстро	Word · 빠른 보정
+Word 完整精校	Word · Full	Word · 詳細	Word · Точно	Word · 정밀 보정
+LibreOffice 独立精校	LibreOffice	LibreOffice	LibreOffice	LibreOffice
+金额、数量、技术参数、印章和表格归属请对照原件核实。	Verify amounts, quantities, specifications, stamps and table cells against the original.	金額、数量、仕様、印影と表のセルを原本と照合してください。	Сверьте суммы, количество, параметры, печати и ячейки с оригиналом.	원본과 금액, 수량, 사양, 도장 및 표 위치를 대조하세요.
+识别提示中优先复核 {0} 项，常规数字 {1} 项。常规项在清单末尾。	Priority checks {0}. Routine numbers {1} at the end.	優先確認{0}件。通常の数値{1}件は末尾にあります。	Важных проверок {0}. Обычных чисел в конце списка {1}.	우선 검토 {0}건. 일반 숫자 {1}건은 목록 끝에 있습니다.
+未发现优先复核项，仍请核对关键内容。	No priority alerts. Check important details anyway.	優先項目なし。重要な箇所は確認してください。	Нет важных замечаний. Проверьте основные данные.	우선 검토 항목이 없습니다. 중요 내용은 직접 확인하세요.
+常规数字备查，重要金额和编号请逐一核对。	Other numbers. Verify important amounts and IDs.	通常の数値。重要な金額や番号を確認してください。	Прочие числа. Сверьте суммы и номера.	일반 숫자입니다. 주요 금액과 번호를 확인하세요.
+数字	Number	数字	Число	숫자
+低置信文字	Low confidence	認識要確認	Спорный текст	인식 불확실
+印章遮挡	Overlapping stamp	印影の重なり	Перекрытие печатью	도장 겹침
+数量与金额不符	Check totals	合計要確認	Проверить сумму	합계 확인
+拍照质量	Photo quality	写真の品質	Качество фото	사진 품질
+（左 {0}，上 {1} 磅）	(x {0}, y {1} pt)	(x {0}, y {1} pt)	(x {0}, y {1} пт)	(x {0}, y {1} pt)
+候选	Suggestion	候補	Вариант	후보
+原读	Original	元の認識	Исходное	원래 인식
+暂不支持多帧图片，请先选择一帧另存为 JPG 或 PNG。	Export one frame as JPG or PNG first.	1フレームをJPGまたはPNGで保存してください。	Сохраните один кадр в JPG или PNG.	한 프레임을 JPG 또는 PNG로 저장하세요.
+照片超过 6400 万像素，请缩小后重试。	Resize photos larger than 64 MP.	6400万画素を超える写真は縮小してください。	Уменьшите фото до 64 Мп.	6400만 화소 이하로 줄이세요.
+图片太小或过长，请按单页裁切后重试。	Image too small or long. Crop to one page.	小さすぎるか長すぎます。1ページずつ切り取ってください。	Разделите изображение на страницы.	너무 작거나 긴 이미지입니다. 한 페이지씩 자르세요.
+无法读取照片，请检查图片是否完整，或重新导出 JPG、PNG。	Cannot read photo. Re-export as JPG or PNG.	写真を読めません。JPGまたはPNGで再保存してください。	Сохраните фото заново в JPG или PNG.	사진을 읽을 수 없습니다. JPG나 PNG로 다시 저장하세요.
+页码应在 1 至 {0} 之间且按升序填写	Enter ascending pages between 1 and {0}.	1～{0}のページを昇順に指定してください。	Укажите страницы от 1 до {0} по возрастанию.	1에서 {0}까지 오름차순으로 입력하세요.
+请选择存在的 PDF、JPG 或 PNG 文件	Choose an existing PDF, JPG or PNG.	PDF、JPG、PNGを選択してください。	Выберите PDF, JPG или PNG.	PDF, JPG, PNG 파일을 선택하세요.
+找不到可用的输出文件名	Choose another output folder.	別の保存先を選んでください。	Выберите другую папку.	다른 저장 폴더를 선택하세요.
+没有可转换的页面	No pages to convert.	変換可能なページがありません。	Нет страниц для обработки.	변환할 페이지가 없습니다.
+无法启动桌面 Word。请先打开一次 Word 完成激活或首次设置，再重试。也可选择本地转换。	Start desktop Word once and finish setup, or choose local conversion.	Wordの初期設定を済ませるかローカル変換を選択してください。	Завершите настройку Word или выберите локальный режим.	Word 초기 설정을 마치거나 로컬 변환을 선택하세요.
+未找到 LibreOffice。可配置 PAPERWORD_SOFFICE，或选择普通转换。	LibreOffice not found. Set PAPERWORD_SOFFICE or use local conversion.	LibreOfficeがありません。PAPERWORD_SOFFICEを設定するかローカル変換を使用してください。	LibreOffice не найден. Укажите PAPERWORD_SOFFICE или выберите локальный режим.	LibreOffice가 없습니다. PAPERWORD_SOFFICE를 지정하거나 로컬 변환을 선택하세요.
+画面偏暗，请补光后重拍。	Too dark. Retake in better light.	明るい場所で撮り直してください。	Темно. Переснимите с подсветкой.	어둡습니다. 밝은 곳에서 다시 찍으세요.
+明暗对比很低，请检查反光或空白区域。	Low contrast. Check glare and blank areas.	明暗差が小さいため反射や余白を確認してください。	Низкая контрастность. Проверьте блики и пустые области.	대비가 낮습니다. 반사와 빈 영역을 확인하세요.
+画面可能模糊，请对焦后重拍。	Possible blur. Refocus and retake.	ピントを合わせて撮り直してください。	Возможно размытие. Сфокусируйтесь и переснимите.	흐릿합니다. 초점을 맞춰 다시 찍으세요.
+未读到清晰文字，请检查方向和清晰度。	No clear text. Check orientation and focus.	文字を読み取れません。向きと鮮明さを確認してください。	Текст не виден. Проверьте ориентацию и резкость.	글자가 불분명합니다. 방향과 초점을 확인하세요.
+多处文字识别不确定，请逐行对照。	Check uncertain text line by line.	不確かな箇所を行ごとに確認してください。	Проверьте распознавание по строкам.	불확실한 부분을 줄별로 확인하세요.
+文字识别不确定，请对照原件。	Check uncertain text against the source.	不確かな文字を原本と照合してください。	Сверьте текст с оригиналом.	인식한 글자를 원본과 대조하세요.
+文字贴近边缘，请检查是否裁掉了字。	Check for text cropped at the edges.	端の文字切れを確認してください。	Проверьте текст на краях.	가장자리 글자 잘림을 확인하세요.
+未能回印，仅显示文字。	Preview unavailable. Showing text only.	プレビュー不可。文字のみ表示します。	Просмотр недоступен. Показан текст.	미리보기가 없어 텍스트만 표시합니다.
+成稿名称无效	Invalid DOCX name	文書名が無効です	Неверное имя DOCX	잘못된 DOCX 이름
+无法准确定位成稿分节，已停止修订	Editing stopped because sections could not be mapped.	セクションを特定できず編集を停止しました。	Правка остановлена. Не удалось сопоставить разделы.	구역을 찾지 못해 편집을 중지했습니다.
+请选择原件页	Select an original page.	原本ページを選択してください。	Выберите страницу оригинала.	원본 페이지를 선택하세요.
+请先修改本页文字	Edit this page first.	このページを先に編集してください。	Сначала измените эту страницу.	먼저 페이지를 편집하세요.
+找不到可用的修订文件名	No available file name for the revision.	編集版のファイル名が使えません。	Нет доступного имени копии.	수정본 파일 이름을 사용할 수 없습니다.
+贴近格线的金额，请核实	Check amount near gridline	罫線付近の金額を確認	Проверьте сумму у границы	경계선 근처 금액 확인
+跨列文字已拆分，请核实	Verify text split across columns	列をまたぐ文字を確認	Проверьте разбивку по столбцам	열 사이 분리된 글자 확인
+金额与前文重叠，请核对	Check overlapping amount	金額の重なりを確認	Проверьте наложение суммы	겹친 금액 확인
+两次单元格识别结果不同，请核对	Two readings disagree	認識結果が不一致	Результаты различаются	인식 결과 불일치
+复识拆分，请核实	Verify split after second pass	再認識の分割を確認	Проверьте разделение	재인식 분리 확인
+单价和总额不符	Unit price and total disagree	単価と合計が不一致	Проверьте цену и итог	단가 및 합계 불일치
+未能启动桌面排版软件，本次未核验实际分页。	No office app available. Page breaks were not verified.	アプリを起動できず改ページは未確認です。	Разбивка не проверена. Редактор недоступен.	오피스 앱이 없어 페이지를 확인하지 못했습니다.
+回印页数与原稿不同，请核对跨页表格和分页。	Page count changed. Check page breaks and tables.	ページ数が異なります。改ページと表を確認してください。	Изменилось число страниц. Проверьте таблицы.	페이지 수가 다릅니다. 표와 페이지 나눔을 확인하세요.
+识别语言	OCR language	認識言語	Язык распознавания	인식 언어
+按原件选择语言。日、俄、韩识别使用标准速度。	Choose the document language. Japanese, Russian and Korean use standard speed.	原稿の言語を選択します。日本語・ロシア語・韓国語は標準速度で認識します。	Выберите язык документа. Для японского, русского и корейского используется обычная скорость.	원본 언어를 선택하세요. 일본어, 러시아어, 한국어는 표준 속도로 인식합니다.
+中文和英文	Chinese and English	中国語・英語	Китайский и английский	중국어 및 영어
+日语	Japanese	日本語	Японский	일본어
+俄语	Russian	ロシア語	Русский	러시아어
+韩语	Korean	韓国語	Корейский	한국어
+未安装该语言模型	Language model not installed	言語モデルが未インストールです	Языковая модель не установлена	언어 모델이 설치되지 않았습니다
+自动判断原文语言	Auto-detect language	原稿言語を自動判定	Определять автоматически	원본 언어 자동 감지
+正在解析第 {0} 页	Reading page {0}	{0} ページを解析中	Обработка страницы {0}	{0}페이지 분석 중
+正在定位文字	Locating text	文字の位置を検出中	Поиск текста	텍스트 위치 찾는 중
+正在判断原文语言	Detecting language	原稿言語を判定中	Определение языка	원본 언어 감지 중
+已识别 {0} / {1} 行	Recognized {0} of {1} lines	{0} / {1} 行を認識済み	Распознано строк {0} из {1}	{0} / {1}줄 인식 완료
+正在还原表格和插图	Restoring tables and graphics	表と図を復元中	Восстановление таблиц и рисунков	표와 그림 복원 중
+正在核对内容	Checking content	内容を確認中	Проверка текста	내용 확인 중
+正在写入 Word	Writing Word file	Word 文書を保存中	Сохранение документа Word	Word 문서 저장 중
+正在保存修订记录	Saving review history	修正履歴を保存中	Сохранение истории правок	수정 기록 저장 중
+质量与复核	Quality review	品質チェック	Качество	품질 검토
+查看初稿评分，点击问题页逐页核对	View the draft score and open a flagged page	評価と指摘のあるページを開く	Оценка и переход к страницам для проверки	초안 점수와 확인할 페이지 열기
+转换目标	Conversion goal	変換の目的	Цель преобразования	변환 목적
+高保真	Preserve layout	レイアウトを保持	Сохранить вёрстку	원본 레이아웃 유지
+自由编辑	Easier editing	編集を優先	Удобство правки	편집 우선
+优先保留原件的换行、间距和图文位置。	Keep the original line breaks, spacing and positions.	元の改行、間隔、図と文字の位置を保ちます。	Сохранить переносы, интервалы и положение рисунков.	원본의 줄 바꿈, 간격과 그림 위치를 유지합니다.
+正文自然换行，表格随内容增高。复杂图层保留定位，分页可能改变。	Text wraps and table rows grow. Complex layers stay positioned. Page breaks may change.	文章は自動で折り返し、表の高さも調整します。複雑な図は位置を保ち、改ページは変わる場合があります。	Свободный перенос строк и рост строк таблицы. Сложные слои закреплены. Разбивка на страницы может измениться.	본문 줄과 표 높이를 자동 조절합니다. 복잡한 레이어 위치는 유지되며 쪽 나눔이 달라질 수 있습니다.
+GPU 加速（DirectML）	GPU acceleration (DirectML)	GPU 支援（DirectML）	Ускорение на GPU (DirectML)	GPU 가속(DirectML)
+仅加速文字检测。不可用时自动回到 CPU。	Accelerate text detection. Fall back to CPU when unavailable.	文字検出のみ。利用できない場合は CPU に戻ります。	Только поиск текста. Если GPU недоступен, используется ЦП.	문자 탐지만 가속합니다. 사용 불가 시 CPU로 전환합니다.
+已切回 CPU	CPU fallback	CPU に切替	Переход на ЦП	CPU로 전환
+初稿评分 {0}/100	Draft {0}/100	初稿 {0}/100	Оценка {0}/100	초안 {0}/100
+{0} 页待核	Pages to review: {0}	要確認 {0} ページ	Проверить стр. {0}	검토할 페이지 {0}개
+按检测到的风险扣分，分数不代表识别准确率。	Detected risks lower the score. OCR accuracy is measured separately.	検出したリスクによる減点方式です。文字認識率とは異なります。	Оценка учитывает выявленные риски. Точность OCR оценивается отдельно.	감지된 위험에 따른 점수이며 인식 정확도와는 다릅니다.
+已核验分页	Pagination checked	改ページ確認済み	Разбивка проверена	쪽 나눔 확인됨
+未核验分页	Pagination unchecked	改ページ未確認	Разбивка не проверена	쪽 나눔 미확인
+{0} 页没有原始文字层	Pages without source text: {0}	文字層なし {0} ページ	Без текстового слоя стр. {0}	텍스트 레이어 없는 페이지 {0}개
+全文待核	Document-wide checks	文書全体の確認	Проверка документа	문서 전체 검토
+疑似内容遗漏	Possible omission	内容の欠落の疑い	Возможный пропуск	내용 누락 의심
+金额或小数点待核	Amount or decimal	金額・小数点	Сумма или разделитель	금액 또는 소수점
+表格位置或内容待核	Table alignment or content	表の位置・内容	Расположение или текст в таблице	표 위치 또는 내용
+分页变化或溢页	Page break or overflow	改ページ・はみ出し	Разрыв или переполнение страницы	페이지 변경 또는 넘침
+疑似截字或重叠	Possible clipping or overlap	文字切れ・重なり	Обрезка или наложение	잘림 또는 겹침 의심
+公式待核	Check formula	数式の確認	Проверить формулу	수식 확인
+照片或手写	Photo or handwriting	写真・手書き	Фото или рукопись	사진 또는 손글씨
+文字待核	Check text	文字の確認	Проверить текст	문자 확인
+已比对 {0} 页识别稿与成稿	OCR text compared with output on {0} pages	{0} ページの認識結果と出力を照合	OCR и результат сверены на {0} стр.	{0}쪽의 인식 결과와 출력 비교 완료
+实际使用的识别模型	OCR models used	使用した認識モデル	Использованные модели OCR	사용한 인식 모델
+低置信行已复读，请核对	Weak lines reread. Check text.	低信頼度の行を再認識。要確認	Строки распознаны повторно. Проверьте текст.	재인식한 줄을 확인하세요
+印章文字仅保留原图	Seal text retained as image	印影の文字は画像で保存	Текст печати сохранён как изображение	도장 글자는 이미지로 유지
+内容较密，建议精校确认分页。	Dense text. Check pagination with a layout pass.	高密度ページ。改ページを確認してください。	Много текста. Проверьте разбивку на страницы.	내용이 많습니다. 페이지 나눔을 확인하세요.

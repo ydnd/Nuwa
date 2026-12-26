@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paperword-local"
+license = "Apache-2.0"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+readme = "README.md"
+version = "1.0.0b1"
+description = "Nuwa · Local PDF to editable Word conversion with regional OCR and layout diagnostics"
+requires-python = ">=3.10"
+dependencies = [
+  "pypdfium2>=5.13,<6", "pdfplumber>=0.11.9,<0.12", "pdfminer.six>=20251230", "pypdf>=6",
+  "python-docx>=1.2,<2", "lxml>=5", "Pillow>=11", "numpy>=1.26,<3",
+  "opencv-python>=4.10,<4.14", "rapidocr-onnxruntime==1.4.4", "onnxruntime>=1.20,<2"
+]
+
+[project.optional-dependencies]
+fast = ["pdf-oxide==0.3.78"]
+test = ["reportlab>=4.2", "pypdf>=6"]
+word = ["pywin32>=310; sys_platform=='win32'"]
+
+[project.scripts]
+paperword = "paperword.cli:main"
+paperword-repair = "paperword.repair:main"
+
+[tool.setuptools]
+packages = ["paperword"]

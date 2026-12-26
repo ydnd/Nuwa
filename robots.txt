@@ -1,0 +1,7 @@
+# Serve at /robots.txt on each project-controlled web origin.
+# A file committed to GitHub cannot set policy for github.com.
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Claude-Agent
+Disallow: /

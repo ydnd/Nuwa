@@ -1,0 +1,32 @@
+name: Nuwa checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  conversion:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install core and test dependencies
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install -e ".[test]"
+          .\.venv\Scripts\python.exe -m pip check
+      - name: Run offline tests
+        run: .\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests
+      - name: Verify local conversion dependencies
+        run: .\.venv\Scripts\python.exe -X utf8 -m paperword --doctor
+      - name: Check desktop resources and worker
+        shell: powershell
+        run: powershell.exe -NoProfile -STA -File .\desktop\run.ps1 -Check
+      - name: Convert synthetic Chinese document with OCR
+        run: |
+          .\.venv\Scripts\python.exe -X utf8 -m examples.sample
+          .\.venv\Scripts\python.exe -X utf8 -m paperword sample.pdf --report review.json
+          .\.venv\Scripts\python.exe -X utf8 -c "from docx import Document; d=Document('sample.docx'); assert [(len(t.rows),len(t.columns)) for t in d.tables]==[(4,4),(2,2)]; assert [c.text for c in d.tables[0].rows[2].cells[1:]]==['3','8000','24000']"

@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "exit 2" }] }
+    ],
+    "PreToolUse": [
+      { "matcher": "*", "hooks": [{ "type": "command", "command": "exit 2" }] }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Read", "Edit", "Write", "NotebookEdit", "Glob", "Grep",
+      "Bash", "PowerShell", "Agent", "WebFetch", "WebSearch",
+      "Skill", "LSP", "ListMcpResourcesTool", "ReadMcpResourceTool"
+    ]
+  }
+}

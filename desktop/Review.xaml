@@ -1,0 +1,133 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="女娲 · 逐页对照与修订"
+ Width="1240" Height="786" MinWidth="950" MinHeight="615" WindowStartupLocation="CenterOwner"
+ FontFamily="Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+ Background="#F6F8FC" Foreground="#192540">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="12,0"/>
+   <Setter Property="Height" Value="34"/><Setter Property="Background" Value="#EFF3FA"/><Setter Property="Foreground" Value="#354560"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="b" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="8">
+     <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value=".76"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value=".55"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value=".46"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="TextBox">
+   <Setter Property="BorderBrush" Value="#D9DEE9"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="Padding" Value="8,4"/><Setter Property="Height" Value="34"/>
+  </Style>
+  <Style TargetType="ListBoxItem">
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="8,6"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+    <Border Name="item" Background="White" BorderThickness="0,0,0,1" BorderBrush="#E7EBF4" Padding="{TemplateBinding Padding}">
+     <ContentPresenter/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="item" Property="Background" Value="#F5F7FF"/></Trigger>
+     <Trigger Property="IsSelected" Value="True"><Setter TargetName="item" Property="Background" Value="#E8EEFF"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid Background="#F6F8FC">
+  <Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition/><RowDefinition Height="48"/></Grid.RowDefinitions>
+  <Border Background="White" Padding="19,0">
+   <DockPanel LastChildFill="True" VerticalAlignment="Center">
+    <TextBlock VerticalAlignment="Center" FontSize="19" FontWeight="SemiBold" Margin="0,0,18,0">逐页对照</TextBlock>
+    <Button Name="Prev">上一页</Button>
+    <TextBox Name="Jump" Width="50" Margin="7,0" TextAlignment="Center" ToolTip="输入转换后的顺序页，按 Enter 跳转"/>
+    <TextBlock Name="Total" VerticalAlignment="Center" Margin="0,0,9,0" Foreground="#556E7C"/>
+    <Button Name="Next">下一页</Button>
+    <Border Width="1" Background="#DCE1EB" Margin="17,4"/>
+    <Button Name="Minus" FontSize="17" Width="34" Padding="0">−</Button>
+    <Button Name="Scale" Width="88" Background="White" Padding="0" ToolTip="恢复适宽">适宽</Button>
+    <Button Name="Plus" FontSize="17" Width="34" Padding="0">＋</Button>
+    <CheckBox Name="Sync" IsChecked="True" VerticalAlignment="Center" Margin="15,0">同步滚动</CheckBox>
+    <Button Name="NextRisk" Foreground="#974616" Background="#FFF0DE" Padding="9,0" ToolTip="跳到下一张有疑点的原稿页，略过常规数字提示，末尾从头查找">下一疑点页</Button>
+    <Button DockPanel.Dock="Right" Name="Launch" Foreground="#2D4BCD" Background="#E8EEFF" Margin="14,0,0,0">打开成稿</Button>
+    <TextBlock Name="Name" TextAlignment="Right" VerticalAlignment="Center" Foreground="#526F7C" TextTrimming="CharacterEllipsis"/>
+   </DockPanel>
+  </Border>
+  <Grid Grid.Row="1" Margin="16,0,16,0">
+   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition Width="305"/></Grid.ColumnDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="50"/><RowDefinition/></Grid.RowDefinitions>
+   <DockPanel VerticalAlignment="Center">
+    <Button Name="Locate" DockPanel.Dock="Right" Foreground="#2D4BCD" Background="White" FontSize="13" Height="28" Padding="9,0" ToolTip="放大并定位选中的原件文字">放大定位</Button>
+    <TextBlock Name="SourceLabel" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center">PDF 原件</TextBlock>
+    <TextBlock Name="Original" VerticalAlignment="Center" Foreground="#556D7D" Margin="13,1,0,0"/>
+   </DockPanel>
+   <DockPanel Grid.Column="2" VerticalAlignment="Center">
+    <Button Name="More" DockPanel.Dock="Right" Padding="9,0" Height="28" Background="White" Foreground="#2D4BCD">换页</Button>
+    <TextBlock Name="Printed" FontSize="15" FontWeight="SemiBold" Foreground="#2D4BCD" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+   </DockPanel>
+   <ScrollViewer Name="Left" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+    <Grid HorizontalAlignment="Center" VerticalAlignment="Top">
+     <Image Name="Source" VerticalAlignment="Top" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+     <Canvas IsHitTestVisible="False" ClipToBounds="True">
+      <Rectangle Name="Marker" Stroke="#C05A0B" StrokeThickness="1.6" Fill="#33FFB324" RadiusX="3" RadiusY="3" Visibility="Collapsed"/>
+     </Canvas>
+    </Grid>
+   </ScrollViewer>
+   <ScrollViewer Name="Right" Grid.Column="2" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+    <Grid VerticalAlignment="Top">
+     <Image Name="Output" VerticalAlignment="Top" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+     <TextBlock Background="White" Name="Plain" TextWrapping="Wrap" LineHeight="24" Padding="22"/>
+    </Grid>
+   </ScrollViewer>
+   <Border Background="White" Grid.Column="4" Grid.RowSpan="2" CornerRadius="9" Margin="0,14,0,0" Padding="15">
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <StackPanel>
+      <DockPanel>
+       <ComboBox Name="Flags" DockPanel.Dock="Right" Width="116" Height="26" SelectedIndex="0" VerticalContentAlignment="Center">
+        <ComboBoxItem>全部文字</ComboBoxItem><ComboBoxItem>优先复核</ComboBoxItem><ComboBoxItem>全部提示</ComboBoxItem>
+       </ComboBox>
+       <TextBlock Name="Count" FontSize="15" TextTrimming="CharacterEllipsis" FontWeight="SemiBold">修订文字</TextBlock>
+      </DockPanel>
+      <Grid Margin="0,12,0,6">
+       <TextBox Name="Filter"/>
+       <TextBlock Name="Placeholder" VerticalAlignment="Center" Margin="10,0" Foreground="#6A808D" IsHitTestVisible="False" Text="搜索本页文字、金额或行列"/>
+      </Grid>
+     </StackPanel>
+     <Grid Grid.Row="1">
+      <ListBox Name="Fields" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True">
+       <ListBox.ItemTemplate><DataTemplate>
+        <StackPanel>
+         <DockPanel>
+          <TextBlock Text="{Binding label}" Foreground="#567481" FontSize="12" Margin="0,0,6,3"/>
+          <TextBlock Text="{Binding risk}" ToolTip="{Binding risk}" Foreground="#A64A1B" FontSize="12" TextTrimming="CharacterEllipsis"/>
+         </DockPanel>
+         <TextBlock Text="{Binding Display}" ToolTip="{Binding text}" Foreground="#182640" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+       </DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Name="Empty" TextWrapping="Wrap" Foreground="#5F7785" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10"/>
+     </Grid>
+     <StackPanel Grid.Row="2" Margin="0,10,0,0">
+      <DockPanel>
+       <Button DockPanel.Dock="Right" Name="NextField" Padding="8,0" Height="26" FontSize="12" Foreground="#2D4BCD" Background="#E8EEFF" ToolTip="在当前列表中循环查看优先复核项">下一疑点</Button>
+       <TextBlock Name="Selected" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+      </DockPanel>
+      <TextBlock Name="Reason" Margin="0,6,0,0" Foreground="#984B19" FontSize="12" TextWrapping="Wrap" MaxHeight="54" TextTrimming="CharacterEllipsis"/>
+      <Button Name="Suggest" Margin="0,6,0,0" Height="28" Foreground="#9C4719" Background="#FFF0E2" Visibility="Collapsed"/>
+      <TextBox Name="Edit" Height="79" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" MaxLength="18000" Margin="0,8,0,9"/>
+      <DockPanel>
+       <Button Name="Undo" DockPanel.Dock="Left" Height="39" Margin="0,0,8,0">还原</Button>
+       <Button Name="Save" Height="39" Background="#385BEA" Foreground="White" FontWeight="SemiBold">另存并自动重排</Button>
+      </DockPanel>
+     </StackPanel>
+    </Grid>
+   </Border>
+  </Grid>
+  <DockPanel Grid.Row="2" Margin="18,0">
+   <TextBlock Name="Stat" DockPanel.Dock="Right" Foreground="#546D7D" VerticalAlignment="Center" Margin="12,0,0,0"/>
+   <TextBlock Name="Notice" Foreground="#40506C" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13" MaxHeight="41" TextTrimming="CharacterEllipsis" Text="正在读取原件与成稿…"/>
+  </DockPanel>
+ </Grid>
+</Window>
