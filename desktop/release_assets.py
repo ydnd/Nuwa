@@ -1,5 +1,6 @@
 """Verify the inputs for the full offline Windows distribution."""
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from tempfile import TemporaryDirectory
 import subprocess
 import time
@@ -61,6 +62,7 @@ if __name__ == "__main__":
     try:
         with ThreadPoolExecutor(max_workers=4) as pool:
             list(pool.map(prepare, inputs()))
-    except (RuntimeError, ValueError) as error:
-        print(f"::error title=Release inputs::{error}")
+    except Exception as error:
+        detail = str(error) if isinstance(error, (RuntimeError, ValueError)) else type(error).__name__
+        print(f"::error title=Release inputs::{detail}")
         raise

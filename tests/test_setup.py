@@ -32,6 +32,35 @@ class InstallerTests(unittest.TestCase):
         builds=[version_labels(s)[1] for s in ("1.0.0b1","1.0.0b2","1.0.0")]
         self.assertEqual([int(v.split(".")[-1]) for v in builds],[1,2,65535])
 
+    def test_release_asset_from_empty_folder(self):
+        import hashlib
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from desktop.release_assets import prepare
+        data=b'fixture with pinned content'
+        expected=hashlib.sha256(data).hexdigest()
+        def download(args):
+            target=Path(args[args.index('--output')+1])
+            target.write_bytes(data)
+            return SimpleNamespace(returncode=0)
+        with TemporaryDirectory() as folder:
+            path=Path(folder)/'models'/'test.onnx'
+            item=(path,expected,('https://example.invalid/test.onnx',))
+            with patch('desktop.release_assets.subprocess.run',side_effect=download) as client:
+                prepare(item)
+                self.assertEqual(path.read_bytes(),data)
+                prepare(item)
+                client.assert_called_once()
+                path.write_bytes(b'incorrect')
+                with self.assertRaises(ValueError):
+                    prepare(item)
+                client.assert_called_once()
+            path.unlink()
+            with patch('desktop.release_assets.subprocess.run',side_effect=download), patch('desktop.release_assets.time.sleep'):
+                with self.assertRaises(RuntimeError):
+                    prepare((path,'0'*64,item[2]))
+                self.assertFalse(path.exists())
+
     def test_manifest_names(self):
         from desktop.make_setup import checked_name
         self.assertEqual(checked_name("女娲.exe").name, "女娲.exe")
