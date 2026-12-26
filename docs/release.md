@@ -12,7 +12,7 @@
 | 安装文件 | `Nuwa-Setup-x64.exe`，大小以发布页为准 |
 | 磁盘空间 | 安装盘预留至少 1 GB |
 | 安装范围 | 当前 Windows 账户 |
-| 文件签名 | 以发布页列出的签名状态为准 |
+| 文件签名 | 首版 Windows 安装程序未做代码签名，请核对下载来源和 SHA-256 |
 
 在文件所在目录打开 PowerShell，运行 `Get-FileHash .\Nuwa-Setup-x64.exe -Algorithm SHA256`，将结果与同一版本发布页的 **SHA-256** 比对。若没有安装附件，说明该版本暂未提供下载。
 

@@ -24,6 +24,14 @@ powershell.exe -NoProfile -STA -File .\desktop\build.ps1 -Setup -Installer
 
 The command above produces one offline Windows x64 installer at `results\release\Nuwa-Setup-x64.exe`. It includes the three additional OCR models. Upload the EXE to the `v1.0.0-beta` GitHub pre-release and list the final SHA-256 in the release notes. The development folder below is not required by end users.
 
+## 首版自动发布
+
+仓库所有者推送到 `main` 且提交说明以 `Release v1.0.0-beta` 开头时，Nuwa checks 在常规检查通过后构建首版。普通分支提交及拉取请求不会发布。标签和 Release 由发布任务创建，已存在的发布不会被覆盖。
+
+- 构建阶段只读仓库。先核验五语 OCR、快速识别、版面和公式模型以及 NSIS 的 SHA-256，再运行带 DirectML 的 Windows 构建。
+- 在 GitHub 托管的独立 Windows 环境静默安装，使用安装后的本地引擎转换合成报价单，核对输出文件数量、表格尺寸和三个报价行的数值。
+- 只有最后的发布任务有写入权限。它复核安装包 SHA-256 及目标提交，再发布一个 EXE 和说明。正式发布前可在独立构建目录运行 `python -m desktop.release_assets` 准备同一组资源。
+
 ## 发布前隐私检查
 
 - 核对 Git 作者、提交者、提交说明及标签信息。需要隐藏邮箱时，请使用 [GitHub 提供的隐私邮箱](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)。网页上的提交身份需单独核对。

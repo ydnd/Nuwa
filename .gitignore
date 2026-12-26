@@ -56,6 +56,7 @@
 !/desktop/run.ps1
 !/desktop/build.ps1
 !/desktop/make_setup.py
+!/desktop/release_assets.py
 !/desktop/sign.ps1
 !/desktop/nuwa.nsi
 !/desktop/RapidAI-LICENSE.txt
