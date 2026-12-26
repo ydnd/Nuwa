@@ -1,69 +1,66 @@
+<h1 align="center">
+  <img src="docs/assets/icon.png" width="46" height="46" align="center" alt="">
+  女娲 · Nuwa
+</h1>
+
 <p align="center">
-  <img src="docs/assets/icon.png" width="84" height="84" alt="女娲">
+  <strong>把 PDF、扫描件和照片转成可编辑的 Word，逐页对照原稿，直接修订文字和表格。</strong><br>
+  免费开源 · 本机处理 · 无需登录 · 普通转换无需安装 Office
 </p>
-<h1 align="center">女娲</h1>
-<p align="center"><strong>把 PDF 和照片转成可编辑的 Word，逐页对照原稿。</strong></p>
-<p align="center">Windows x64　·　离线处理　·　五种界面语言　·　Apache 2.0</p>
-<p align="center"><b>简体中文</b> · <a href="docs/en.md">English</a> · <a href="docs/ja.md">日本語</a> · <a href="docs/ru.md">Русский</a> · <a href="docs/ko.md">한국어</a></p>
 
-**Windows x64 · v1.0.1 beta**　[下载与安装](docs/guide.md#下载安装)　·　[使用教程](docs/guide.md)　·　[开发指南](docs/development.md)
+<p align="center">
+  <b>简体中文</b> · <a href="docs/en.md">English</a> · <a href="docs/ja.md">日本語</a> · <a href="docs/ru.md">Русский</a> · <a href="docs/ko.md">한국어</a>
+</p>
 
-女娲会把能提取的文字、表格和插图放回 DOCX，并标出值得核对的地方。一份输入只在目标文件夹里生成一份 Word 文档。普通转换无需安装 Office。
+<h3 align="center">
+  <a href="../../releases/download/v1.0.1-beta/Nuwa-Setup-x64.exe">⬇ 下载 Windows 版 · x64</a>
+</h3>
+<p align="center">
+  v1.0.1 beta · 539 MiB · 安装包未签名，请核对 <a href="../../releases/tag/v1.0.1-beta">发布页 SHA-256</a><br>
+  <a href="docs/guide.md#下载安装">安装指南</a> · <a href="docs/guide.md">使用教程</a> · <a href="docs/privacy.md">隐私说明</a> · <a href="docs/development.md">从源码运行</a>
+</p>
 
-## 下载 Windows 版
+[![女娲操作演示。导入文件，把截图中的报价表还原成 Word 表格，再对照原件复核单价 8000。点击查看完整对照截图。](docs/assets/walkthrough-zh.gif)](docs/assets/compare-zh.png)
 
-[Code signing policy](docs/code-signing.md) · [隐私说明 / Privacy policy](docs/privacy.md)
+**一张截图里的表格，转完能改吗？** 在这份[模拟采购单](examples/sample.py)里，上半张表是嵌入 PDF 的截图，下半张是原生表格。女娲将它们分别还原成 4 × 4 和 2 × 2 的 Word 表格。[查看原件与成稿大图](docs/assets/compare-zh.png)
 
-修正版使用 CPU，内置五语 OCR、版面与公式模型，默认关闭应用内 ONNX Runtime 遥测。安装程序尚未签名，请核对发布页的 SHA-256。
-
-> 在本仓库的 **Releases** 打开标有 **Pre-release** 的 `v1.0.1-beta`，展开 **Assets**，只下载 **`Nuwa-Setup-x64.exe`**。若页面只有 Source code，说明该版本还没有上传安装程序。
-
-**从首版升级**　请先在 Windows 设置中卸载旧版，避免旧的 GPU 或视频组件残留。原件、成稿和本机修订记录会保留。
-
-1. **安装**　双击下载的 EXE，保留「创建桌面快捷方式」，点击「安装」。只为当前 Windows 账户安装，无需命令行。
-2. **打开**　安装完成后勾选「启动女娲」，也可以双击桌面图标或从开始菜单搜索「女娲」。
-3. **离线使用**　安装包内含转换引擎、中英日俄韩识别模型及所需的 Python 运行库。Windows 10 / 11 x64 需要 .NET Framework 4.8 或更高版本，安装盘请预留至少 1 GB。
-
-[安装、更新和卸载](docs/guide.md#下载安装) · [版本说明与 SHA-256](docs/release.md) · [从源码生成安装程序](docs/development.md#生成单文件安装程序)
-
-![女娲 · zh](docs/assets/home-zh.png)
-
-**转换与复核**　提供[高保真与自由编辑、评分和问题页定位](docs/guide.md#转换目标和质量复核)，支持部分双栏正文、带横线的公文和带表头印章的表格重排。
+选中「服务器」一行的单价 `8000`，就能回到原图核对。3 台合计 24,000 元。如果把单价改为 8,100 元，记得把合计也改成 24,300 元。[跟着示例修订一次](docs/guide.md#一次修订单价的示例)
 
 ## 第一次使用
 
-1. **拖入文件**。可一次放入多个 PDF、JPG 或 PNG。默认处理全部页面，也可以在右上角「转换设置」里输入 `1,3-5`。
-2. **开始转换**。保留默认「本地转换」即可。已有同名文档时自动编号，不覆盖原件或旧成稿。
-3. **核对结果**。双击已完成的文件，左看原件，右看成稿。点选一处文字或单元格，修改后按 **Ctrl + S** 另存修订稿。
+1. **安装**　Windows 10 / 11 x64 需 .NET Framework 4.8 或更高版本，预留 1 GB 空间。只需下载并安装 [`Nuwa-Setup-x64.exe`](../../releases/download/v1.0.1-beta/Nuwa-Setup-x64.exe)，已内置离线识别模型。从最初的 beta 升级时，请[先卸载旧版](docs/guide.md#安装与打开)。
+2. **转换**　拖入一个或多个 PDF、JPG、PNG，点「开始转换」。默认在原件旁为每个输入生成一份 DOCX。遇到同名文件会自动编号。
+3. **复核**　双击已完成的文件，查看「质量与复核」标记的页面。选中段落或单元格修改，按 **Ctrl + S** 另存修订稿。评分用来安排复核顺序，不能当作识别准确率。
 
-## 同一张报价单，左右核对
+<details>
+<summary>查看桌面主界面</summary>
 
-下图是[合成示例](examples/sample.py)的真实转换结果。原来的报价表是一张截图。选中「服务器」这一行的单价，就能在右侧编辑框里核对 `8000`。如果改成 `8100`，记得一并核对数量和合计。
+![女娲主界面，支持拖入文件、选择排版方式和保存位置](docs/assets/home-zh.png)
 
-![女娲逐页对照界面，原件、Word 成稿和选中的单价](docs/assets/compare-zh.png)
+</details>
 
-## 按文档选模式
+## 保留原样，还是方便修改？
 
-| 你的文档 | 建议先用 | 转完重点看 |
+| 你要处理的文档 | 转换目标 | 转完重点检查 |
 | --- | --- | --- |
-| 通知、合同、简历 | 本地转换 | 段落、缩进、换页 |
-| 日文、俄文、韩文扫描件 | 自动判断或手动指定 | 竖排列序、旧字形、空格与分栏 |
-| 扫描件、账单、报价单 | 自动识别扫描页 | 小数点、负号、金额所在列 |
-| 手机拍照的纸张 | 自动校正照片 | 反光、边缘和弯曲文字 |
-| 重要表单、多栏论文 | 完整精校 · Word | 页数、跨页表格、图注和公式 |
-| 未安装 Word 的电脑 | 本地转换或 LibreOffice 精校 | 实际打开时的字体和分页 |
+| 证明、通知、固定格式的表单 | **高保真**，优先保持原稿位置和换行 | 字体、分页、签章位置 |
+| 报告、简历、需要增删段落的文档 | **自由编辑**，让连续正文随修改重新换行 | 多栏顺序、图注、页尾 |
+| 报价单、扫描表格 | **自由编辑**，方便修改单元格和扩展行高 | 金额、小数点、合并单元格、跨页表头 |
 
-**Word 精校**会让本机桌面 Word 排版临时成稿，将渲染结果与原稿对照并尝试调整。无需安装 Word 插件。「自动选择」会依次尝试 Word、LibreOffice 和本地转换。
+[转换目标](docs/guide.md#转换目标和质量复核)和[排版方式](docs/guide.md#选对排版方式)可以分别选择。通常用「本地转换」即可。对分页要求高时，可选用本机安装的 Word 或 LibreOffice 精校。无需安装 Word 插件。
 
-## 能做什么，哪些要复核
+## 离线识别怎么工作？
 
-- 界面支持**简体中文、English、日本語、Русский、한국어**。右上角切换并记住选择。界面语言与文档内容、OCR 模型相互独立。在「转换设置 → 识别语言」选择中文和英文、日语、俄语或韩语。安装版默认自动判断，可手动指定。[源码版模型准备](THIRD_PARTY.md)。
-- 清晰的电子文档通常更容易编辑。低清照片、手写、密集跨页表、复杂公式可能识别有误，部分内容会保留为图片。
-- 签章可尽量保留原件中的可见外观。请在原 PDF 验证数字签名，编辑后检查日期与签章位置。
-- 转换在本机完成。复核清单可在窗口查看。程序会生成临时报告和本机修订记录，另存清单时会额外生成文件。继续修订需要本机记录和原件，详见[文件与隐私](docs/guide.md#文件与隐私)。
+- **电子稿和混排页**　优先读取已有文字和位置。遇到嵌入的表格截图，会尝试单独识别图片区域，保留插图。
+- **扫描件和手机照片**　用本机 CPU 运行 OCR，结合文字坐标、表格线和版面信息重建段落与表格。支持中、英、日、俄、韩，自动判断不准时可在「转换设置」里手动指定语言。
+- **模型与数据**　OCR 使用 PaddleOCR 的预训练模型，通过 RapidOCR 和 ONNX Runtime 在本机运行。转换无需在线 OCR 服务。修订记录保存在本机，详情见[数据存储与隐私](docs/privacy.md)和[模型来源](THIRD_PARTY.md)。
 
-## 开发与许可
+低清照片、手写、竖排旧书和复杂公式仍可能漏字或保留为图片。重要数字请对照原稿。Word 中的签章只能保留可见外观，数字签名请在原 PDF 中验证。
 
-[本地构建、命令行与 Python 接口](docs/development.md) · [第三方组件与模型](THIRD_PARTY.md) · [Apache-2.0](LICENSE) · [数据使用偏好](CLAUDE.md)
+## 反馈与开发
 
-如需报告问题，请用[合成示例](examples/sample.py)复现，并说明转换模式、页码和预期结果。请勿公开上传真实文件、签章、账户资料或未脱敏的日志。
+[报告转换或安装问题](../../issues/new?template=bug_report.md)时，请用虚构数据说明页码、转换模式、预期效果和实际结果。Issues 公开可见，请勿上传真实原件、签章、账户信息或完整日志。
+
+[开发指南与 Python 接口](docs/development.md) · [构建 Windows 安装包](docs/development.md#生成单文件安装程序) · [版本说明](docs/release.md) · [代码签名政策](docs/code-signing.md)
+
+自研代码采用 [Apache-2.0](LICENSE)。[第三方组件与模型](THIRD_PARTY.md)分别遵循上游条款。另见[数据使用偏好](CLAUDE.md)。

@@ -1,26 +1,30 @@
-<p align="center">
-  <img src="assets/icon.png" width="84" height="84" alt="女娲">
-</p>
-<h1 align="center">女娲</h1>
+<h1 align="center">
+  <img src="assets/icon.png" width="46" height="46" align="center" alt="">
+  女娲 · Nuwa
+</h1>
+
 <p align="center"><strong>PDF와 사진을 편집 가능한 Word로 변환하고 원본과 페이지별로 비교하세요.</strong></p>
-<p align="center">Windows x64 · 로컬 처리 · 5개 언어 인터페이스 · Apache 2.0</p>
+<p align="center">5개 언어 오프라인 OCR · 로그인 불필요 · Apache 2.0</p>
 <p align="center"><a href="../README.md">简体中文</a> · <a href="en.md">English</a> · <a href="ja.md">日本語</a> · <a href="ru.md">Русский</a> · <b>한국어</b></p>
 
-**女娲 v1.0.1 beta · Windows x64**　[빌드 안내](development.md) · [선택 모델](../THIRD_PARTY.md)
+<h3 align="center">
+  <a href="../../../releases/download/v1.0.1-beta/Nuwa-Setup-x64.exe">⬇ Windows용 다운로드 · x64</a>
+</h3>
+<p align="center">
+  v1.0.1 beta · 539 MiB · 서명되지 않은 설치 파일입니다 · <a href="../../../releases/tag/v1.0.1-beta">릴리스 정보 및 SHA-256</a>
+</p>
 
-[Code signing policy](code-signing.md) · [Privacy policy](privacy.md)
+![원본, Word 결과 및 단가 편집 영역](assets/compare-ko.png)
 
-이 버전은 CPU를 사용하며 추론 세션을 만들기 전에 ONNX Runtime 원격 분석을 끕니다. 기존 베타 버전을 먼저 제거하고 설치하세요. 문서와 수정 기록은 유지됩니다.
+**표 이미지에서 편집 가능한 Word 표로**　[예제](../examples/sample.py)의 위쪽 표는 이미지입니다. 변환 후에는 셀별로 편집할 수 있습니다. 단가 `8000`을 선택하면 원본에서 해당 위치를 확인할 수 있습니다. 단가를 `8100`으로 바꾼다면 3대의 합계도 `24300`으로 수정하세요.
 
-이 베타 버전의 설치 파일에는 코드 서명이 없습니다. 로컬 수정 기록과 Windows 진단 정보는 개인정보 처리방침을 확인하세요.
+## Windows에 설치하기
 
-본문과 표를 추출하고 그림을 보존합니다. 검토가 필요한 값은 원본과 바로 대조할 수 있습니다. 기본 변환에는 Office가 필요 없습니다.
-
-## 다운로드 및 설치
-
-1. 프로젝트의 GitHub **Releases**에서 버전을 선택하고 **Assets**를 펼친 다음 **`Nuwa-Setup-x64.exe`** 하나만 다운로드하세요. 소스 코드만 보이면 설치 파일이 아직 게시되지 않은 것입니다.
+1. [`Nuwa-Setup-x64.exe`](../../../releases/download/v1.0.1-beta/Nuwa-Setup-x64.exe) 파일 하나만 다운로드하세요.
 2. Windows 10 또는 11 x64, .NET Framework 4.8 이상, 여유 공간 1GB가 필요합니다. 디지털 서명 여부는 릴리스 설명에서 확인하세요. 배포처와 릴리스 설명에 적힌 SHA-256을 확인하세요.
 3. 설치 파일을 열고 바탕 화면 바로 가기를 만들지 선택한 후 설치하세요. 현재 사용자 계정에 5개 언어의 오프라인 OCR이 함께 설치됩니다. 명령줄이나 별도 Python 설치는 필요 없습니다.
+
+기본 변환은 내 PC에서 실행되며 Office가 필요 없습니다. 이 버전은 CPU를 사용하며 모델을 불러오기 전에 ONNX Runtime 원격 분석을 끕니다. 최초 베타 버전에서 업데이트할 때는 먼저 이전 버전을 제거하세요. 문서와 수정 기록은 유지됩니다.
 
 업데이트하거나 복구하려면 앱을 닫고 설치 파일을 다시 실행하세요. 제거하려면 Windows 설정 → 앱에서 ‘女娲 (Nuwa)’를 선택하세요. 문서와 로컬 수정 기록은 유지됩니다.
 
@@ -32,12 +36,6 @@
 2. PDF, JPG, PNG 파일을 끌어 놓거나 **Ctrl + O**로 선택하세요. ‘변환 설정’에서 PDF 페이지를 비워 두면 전체를 변환합니다. `1,3-5`를 입력하면 1, 3, 4, 5쪽만 변환합니다.
 3. ‘로컬 변환’과 저장 위치를 확인하고 ‘변환 시작’을 누르세요. 입력 파일마다 DOCX 하나가 만들어지며 같은 이름이 있으면 번호가 붙습니다.
 4. 완료 항목을 두 번 클릭하세요. 오른쪽에서 문단이나 셀을 선택해 원본과 대조한 뒤 **Ctrl + S**로 수정본을 별도 저장하세요.
-
-## 표의 숫자 확인하기
-
-[예제](../examples/sample.py)의 위쪽 표는 이미지로 삽입된 표입니다. 단가 `8000`을 선택하면 원본 위치를 확인할 수 있습니다. 단가를 `8100`으로 바꾸면 수량 3개의 합계가 `24300`이 맞는지 확인하세요.
-
-![원본, Word 결과 및 단가 편집 영역](assets/compare-ko.png)
 
 | 작업 | 권장 설정 |
 | --- | --- |
@@ -52,3 +50,5 @@
 표시 언어는 원본을 번역하거나 OCR 모델을 변경하지 않습니다. **변환 설정 → 인식 언어**에서 중국어 및 영어, 일본어, 러시아어, 한국어 중 하나를 선택하세요. 스캔 영역별로 언어를 자동 감지합니다. 짧은 문서는 언어를 직접 선택할 수 있습니다. 소스에서 빌드하는 경우 [모델 안내](../THIRD_PARTY.md)를 참조하세요. 띄어쓰기, 옛 글자 및 단 순서를 확인하세요. 일부 진단은 중국어나 시스템 언어로 표시될 수 있습니다. 복잡한 표, 수식, 손글씨와 금액은 직접 검토하세요. Word에는 서명의 외형만 남으므로 전자 서명은 원본 PDF에서 확인하세요.
 
 [빌드, CLI와 API](development.md) · [라이선스](../LICENSE) · [외부 구성 요소](../THIRD_PARTY.md)
+
+[Code signing policy](code-signing.md) · [Privacy policy](privacy.md)

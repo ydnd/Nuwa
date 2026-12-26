@@ -1,26 +1,30 @@
-<p align="center">
-  <img src="assets/icon.png" width="84" height="84" alt="女娲">
-</p>
-<h1 align="center">女娲</h1>
+<h1 align="center">
+  <img src="assets/icon.png" width="46" height="46" align="center" alt="">
+  女娲 · Nuwa
+</h1>
+
 <p align="center"><strong>PDFや写真を編集可能なWord文書に変換。原本と1ページずつ見比べられます。</strong></p>
-<p align="center">Windows x64 · ローカル処理 · 5言語の表示に対応 · Apache 2.0</p>
+<p align="center">5 言語のオフライン OCR · ログイン不要 · Apache 2.0</p>
 <p align="center"><a href="../README.md">简体中文</a> · <a href="en.md">English</a> · <b>日本語</b> · <a href="ru.md">Русский</a> · <a href="ko.md">한국어</a></p>
 
-**女娲 v1.0.1 beta · Windows x64**　[開発ガイド](development.md) · [追加モデル](../THIRD_PARTY.md)
+<h3 align="center">
+  <a href="../../../releases/download/v1.0.1-beta/Nuwa-Setup-x64.exe">⬇ Windows 版をダウンロード · x64</a>
+</h3>
+<p align="center">
+  v1.0.1 beta · 539 MiB · インストーラーは未署名です · <a href="../../../releases/tag/v1.0.1-beta">リリース情報と SHA-256</a>
+</p>
 
-[Code signing policy](code-signing.md) · [Privacy policy](privacy.md)
+![原本とWordのプレビュー、単価の編集欄](assets/compare-ja.png)
 
-この版は CPU を使用し、推論セッションの作成前に ONNX Runtime のテレメトリを無効にします。初回ベータ版をアンインストールしてから更新してください。文書と修正履歴は保持されます。
+**画像の表を編集できる Word の表に**　[サンプル](../examples/sample.py)の上の表は、PDF に貼り付けた画像です。変換後はセルごとに編集できます。単価の `8000` を選ぶと、原本の該当箇所を確認できます。単価を `8100` に変更したら、3 台分の合計も `24300` に修正してください。
 
-このベータ版のインストーラーは未署名です。編集履歴の保存と Windows の診断情報についてはプライバシーポリシーをご覧ください。
+## Windows へのインストール
 
-本文や表を取り出し、図を残しながら DOCX を作成します。通常の変換には Office は不要です。
-
-## ダウンロードとインストール
-
-1. GitHub の **Releases** で対象のバージョンを開き、**Assets** から **`Nuwa-Setup-x64.exe`** だけをダウンロードします。ソースコードしか表示されない場合、インストーラーはまだ公開されていません。
+1. [`Nuwa-Setup-x64.exe`](../../../releases/download/v1.0.1-beta/Nuwa-Setup-x64.exe) をダウンロードします。必要なファイルはこの 1 つだけです。
 2. Windows 10 / 11 x64、.NET Framework 4.8 以降、1 GB 以上の空き容量が必要です。署名の有無はリリースノートに記載されます。配布元とリリースノートの SHA-256 を確認してください。
 3. EXE を開き、デスクトップにショートカットを作成するか選んでインストールします。現在のユーザー用に 5 言語のオフライン OCR もインストールされます。コマンド操作や Python の準備は不要です。
+
+通常の変換は PC 内で完結し、Office は不要です。 この版は CPU で動作し、モデルを読み込む前に ONNX Runtime のテレメトリを無効にします。初回ベータ版から更新する場合は、先に旧版をアンインストールしてください。文書と修正履歴は残ります。
 
 更新や修復は女娲を終了してからインストーラーを再実行します。削除は Windows の「設定 → アプリ」で「女娲 (Nuwa)」を選びます。文書とローカルの修正履歴は残ります。
 
@@ -32,12 +36,6 @@
 2. PDF、JPG、PNGをドラッグするか、**Ctrl + O** で選択します。「変換設定」のページ指定は空欄ですべて、`1,3-5` で1、3、4、5ページを変換します。
 3. 「ローカル変換」と保存先を確認し、「変換する」を押します。入力ごとにDOCXを1つ作成し、同名ファイルがあれば連番を付けます。
 4. 完了した項目をダブルクリックします。原本と照合し、右側の文字やセルを編集します。**Ctrl + S** で別の文書として保存します。
-
-## 表の数値を確認する
-
-[サンプル](../examples/sample.py)の上の表は、画像として埋め込まれたものです。単価の `8000` を選ぶと原本で位置を確認できます。単価を `8100` に変更する場合は、数量3の合計が `24300` になるか確認してください。
-
-![原本とWordのプレビュー、単価の編集欄](assets/compare-ja.png)
 
 | 用途 | おすすめ |
 | --- | --- |
@@ -52,3 +50,5 @@
 表示言語は原稿やOCRモデルを変更しません。**変換設定 → 認識言語** で中国語・英語、日本語、ロシア語、韓国語を選択できます。スキャン領域ごとに言語を自動判定します。短文や複数の言語が混在する場合は手動で指定できます。ソースからビルドする場合は[モデルの準備](../THIRD_PARTY.md)をご覧ください。縦書きの列順、旧字体、句読点をご確認ください。一部の診断は中国語やシステムの言語で表示されます。数式、複雑な表、手書き、金額は目視で確認してください。電子署名はWordで外観のみを保持し、検証には元のPDFを使用してください。
 
 [ビルド・CLI・API](development.md) · [ライセンス](../LICENSE) · [関連コンポーネント](../THIRD_PARTY.md)
+
+[Code signing policy](code-signing.md) · [Privacy policy](privacy.md)
