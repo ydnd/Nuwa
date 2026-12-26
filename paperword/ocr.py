@@ -141,12 +141,13 @@ class LocalOCR:
 
     def ensure_model(self):
         if self.model is None:
+            from .inference import private_runtime
+            ort=private_runtime()
             from rapidocr_onnxruntime import RapidOCR
             extra={"rec_model_path":str(self.recognizer.resolve())} if self.recognizer else {}
             if self.detector:
                 extra["det_model_path"]=str(self.detector.resolve())
             if self.gpu:
-                import onnxruntime as ort
                 if 'DmlExecutionProvider' in ort.get_available_providers():
                     extra['det_use_dml']=True
                 else:self.gpu_fallback=True

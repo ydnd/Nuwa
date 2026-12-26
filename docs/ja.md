@@ -6,7 +6,13 @@
 <p align="center">Windows x64 · ローカル処理 · 5言語の表示に対応 · Apache 2.0</p>
 <p align="center"><a href="../README.md">简体中文</a> · <a href="en.md">English</a> · <b>日本語</b> · <a href="ru.md">Русский</a> · <a href="ko.md">한국어</a></p>
 
-**女娲 v1.0.0 beta · Windows x64**　[開発ガイド](development.md) · [追加モデル](../THIRD_PARTY.md)
+**女娲 v1.0.1 beta · Windows x64**　[開発ガイド](development.md) · [追加モデル](../THIRD_PARTY.md)
+
+[Code signing policy](code-signing.md) · [Privacy policy](privacy.md)
+
+この版は CPU を使用し、推論セッションの作成前に ONNX Runtime のテレメトリを無効にします。初回ベータ版をアンインストールしてから更新してください。文書と修正履歴は保持されます。
+
+このベータ版のインストーラーは未署名です。編集履歴の保存と Windows の診断情報についてはプライバシーポリシーをご覧ください。
 
 本文や表を取り出し、図を残しながら DOCX を作成します。通常の変換には Office は不要です。
 

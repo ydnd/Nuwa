@@ -6,7 +6,13 @@
 <p align="center">Windows x64 · 로컬 처리 · 5개 언어 인터페이스 · Apache 2.0</p>
 <p align="center"><a href="../README.md">简体中文</a> · <a href="en.md">English</a> · <a href="ja.md">日本語</a> · <a href="ru.md">Русский</a> · <b>한국어</b></p>
 
-**女娲 v1.0.0 beta · Windows x64**　[빌드 안내](development.md) · [선택 모델](../THIRD_PARTY.md)
+**女娲 v1.0.1 beta · Windows x64**　[빌드 안내](development.md) · [선택 모델](../THIRD_PARTY.md)
+
+[Code signing policy](code-signing.md) · [Privacy policy](privacy.md)
+
+이 버전은 CPU를 사용하며 추론 세션을 만들기 전에 ONNX Runtime 원격 분석을 끕니다. 기존 베타 버전을 먼저 제거하고 설치하세요. 문서와 수정 기록은 유지됩니다.
+
+이 베타 버전의 설치 파일에는 코드 서명이 없습니다. 로컬 수정 기록과 Windows 진단 정보는 개인정보 처리방침을 확인하세요.
 
 본문과 표를 추출하고 그림을 보존합니다. 검토가 필요한 값은 원본과 바로 대조할 수 있습니다. 기본 변환에는 Office가 필요 없습니다.
 

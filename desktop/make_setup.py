@@ -50,6 +50,108 @@ def checked_name(name):
     return path
 
 
+def is_notice(name):
+    lower = name.casefold()
+    if lower.startswith("haarcascade_license_plate_") and lower.endswith(".xml"):
+        return False
+    return any(label in lower for label in ("license", "licence", "notice", "copying", "copyright"))
+
+
+def pdfium_notices(dist, bundled_dll):
+    """Keep the wheel's native notices, including files such as icu.txt."""
+    import base64
+    files = list(dist.files or ())
+    libraries = [p for p in files if p.as_posix() == "pypdfium2_raw/pdfium.dll"]
+    if len(libraries) != 1 or digest(bundled_dll) != digest(Path(dist.locate_file(libraries[0]))):
+        raise ValueError("Cannot match bundled PDFium to the installed wheel")
+    notices = {}
+    for item in files:
+        names = item.parts
+        if len(names) < 3 or not names[0].endswith(".dist-info") or names[1] != "licenses":
+            continue
+        target = checked_name("/".join(names[2:]))
+        source = Path(dist.locate_file(item))
+        if target in notices or source.is_symlink() or not source.is_file():
+            raise ValueError("Missing or duplicate pypdfium2 notice")
+        record = item.hash
+        if not record or record.mode != "sha256":
+            raise ValueError("Missing pypdfium2 notice checksum")
+        encoded = base64.urlsafe_b64encode(bytes.fromhex(digest(source))).rstrip(b"=").decode("ascii")
+        if encoded != record.value:
+            raise ValueError("pypdfium2 notice differs from wheel RECORD")
+        notices[target] = source
+    required = {"LICENSES/Apache-2.0.txt", "LICENSES/BSD-3-Clause.txt",
+                "data/windows_x64/BUILD_LICENSES/pdfium.txt",
+                "data/windows_x64/BUILD_LICENSES/pdfium-binaries.txt"}
+    if not required.issubset({p.as_posix() for p in notices}):
+        raise ValueError("Missing PDFium licenses for Windows x64")
+    return notices
+
+
+GEOS_VERSION = "3.14.1"
+GEOS_SOURCE = f"geos-{GEOS_VERSION}.tar.bz2"
+GEOS_SHA256 = "3c20919cda9a505db07b5216baa980bacdaa0702da715b43f176fb07eff7e716"
+
+
+def video_plugin(name):
+    return bool(re.fullmatch(r"opencv_videoio_ffmpeg[\w-]*\.dll", name, re.I))
+
+
+def geos_dist_paths():
+    from shapely import geos_version_string
+    if geos_version_string != GEOS_VERSION:
+        raise ValueError("GEOS source version mismatch. Use the pinned Windows release wheel.")
+    return [p for p in metadata.distribution("shapely").files or ()
+            if p.name.lower().startswith("geos") and p.suffix.lower() == ".dll"]
+
+
+def verify_release_files(files):
+    """Check actual payloads, including the installed output on a clean runner."""
+    def require(name, expected=None):
+        p = files.get(PureWindowsPath(name))
+        if p is None or not p.is_file() or (expected and digest(p) != expected):
+            raise ValueError(f"Missing or mismatched release component: {name}")
+        return p
+
+    for path in files:
+        if path.name.casefold() == "directml.dll" or video_plugin(path.name):
+            raise ValueError(f"Unexpected runtime in CPU distribution: {path.name}")
+    core = "PaperWordEngine/_internal/"
+    binary = require(core + "pypdfium2_raw/pdfium.dll")
+    pdfium = pdfium_notices(metadata.distribution("pypdfium2"), binary)
+    for name, original in pdfium.items():
+        require(PureWindowsPath("ThirdParty/pypdfium2") / name, digest(original))
+    require("ThirdParty/shapely/" + GEOS_SOURCE, GEOS_SHA256)
+    geos = geos_dist_paths()
+    if len(geos) < 2:
+        raise ValueError("Cannot identify the GEOS and GEOS C libraries")
+    for item in geos:
+        require(core + item.as_posix(), digest(Path(metadata.distribution("shapely").locate_file(item))))
+    ort = metadata.distribution("onnxruntime")
+    runtime = "onnxruntime/capi/onnxruntime.dll"
+    require(core + runtime, digest(Path(ort.locate_file(runtime))))
+    require("ThirdParty/onnxruntime/Privacy.md", digest(Path(ort.locate_file("onnxruntime/Privacy.md"))))
+    for name in ("ComponentNotices.txt", "RapidAI-LICENSE.txt"):
+        require("ThirdParty/" + name, digest(ROOT / "desktop" / name))
+    for name in ("privacy.md", "code-signing.md"):
+        require("docs/" + name, digest(ROOT / "docs" / name))
+    for name in ("LICENSE.txt", "THIRD_PARTY.md", "ThirdParty/inventory.txt", "ThirdParty/Python-LICENSE.txt",
+                 "ThirdParty/NSIS.txt", "女娲.exe", "PaperWordUI.dll", "PaperWordEngine/PaperWordEngine.exe"):
+        require(name)
+    for package, label in [("shapely", "LICENSE_GEOS"), ("onnxruntime", "ThirdPartyNotices.txt"),
+                           ("onnxruntime", "LICENSE"), ("opencv-python", "LICENSE-3RD-PARTY.txt")]:
+        if not any(k.parent == PureWindowsPath("ThirdParty", package)
+                   and k.name.casefold().endswith("-" + label.casefold()) for k in files):
+            raise ValueError(f"Missing {package} notice {label}")
+    print(f"Verified {len(pdfium)} PDFium notices, CPU runtime, policies and GEOS {GEOS_VERSION}")
+
+
+def check_installed(folder):
+    base = Path(folder).resolve(strict=True)
+    verify_release_files({PureWindowsPath(p.relative_to(base)): p
+                          for p in base.rglob("*") if p.is_file()})
+
+
 def payload(app, work):
     from paperword import languages, scanmath16, vision
     files = {}
@@ -72,6 +174,8 @@ def payload(app, work):
     engine = app / "PaperWordEngine"
     for name, _, kind in entries:
         path = checked_name(name)
+        if video_plugin(path.name):
+            continue  # Nuwa uses still images only.
         if path.suffix.lower() in (".pdf", ".doc", ".docx", ".paperword", ".ps1", ".xlsx", ".lnk"):
             if path.as_posix() != "docx/templates/default.docx":
                 raise ValueError(f"Unexpected document in runtime: {name}")
@@ -81,6 +185,11 @@ def payload(app, work):
         put(dest / name, app / dest / name)
     if PureWindowsPath("PaperWordEngine/PaperWordEngine.exe") not in files:
         raise ValueError("The engine has not been built")
+    pdfium = engine / "_internal/pypdfium2_raw/pdfium.dll"
+    if PureWindowsPath(pdfium.relative_to(app)) not in files:
+        raise ValueError("Expected the PDFium runtime in the frozen application")
+    for dest, source in pdfium_notices(metadata.distribution("pypdfium2"), pdfium).items():
+        put(PureWindowsPath("ThirdParty/pypdfium2") / dest, source)
     models = engine / "_internal/models"
     for name, sha in languages.MODELS.values():
         put((models / name).relative_to(app), models / name, sha)
@@ -105,16 +214,21 @@ def payload(app, work):
     put("ThirdParty/RapidAI-LICENSE.txt", ROOT / "desktop/RapidAI-LICENSE.txt")
     put("ThirdParty/Python-LICENSE.txt", Path(sys.base_prefix) / "LICENSE.txt")
     put("ThirdParty/NSIS.txt", LAB / NSIS / "COPYING")
-    if (engine / "_internal/onnxruntime/capi/DirectML.dll").exists():
-        for name in ("LICENSE", "ThirdPartyNotices.txt", "Privacy.md"):
-            put("ThirdParty/onnxruntime-directml/" + name, LAB / "dml/onnxruntime" / name)
+    for name in ("code-signing.md", "privacy.md"):
+        put("docs/" + name, ROOT / "docs" / name)
+    put("ThirdParty/ComponentNotices.txt", ROOT / "desktop/ComponentNotices.txt")
+    put("ThirdParty/onnxruntime/Privacy.md",
+        Path(metadata.distribution("onnxruntime").locate_file("onnxruntime/Privacy.md")))
+    put("ThirdParty/shapely/" + GEOS_SOURCE, LAB / GEOS_SOURCE, GEOS_SHA256)
     info = ["Build environment (includes development tools)"]
     for dist in sorted(metadata.distributions(), key=lambda p: p.name.lower()):
         info.append(f"{dist.name} {dist.version}")
+        if dist.name.casefold() == "pypdfium2":
+            continue  # Verified against the packaged DLL above.
         for i, item in enumerate(dist.files or ()):
             if ".." in item.parts or item.suffix.lower() in (".py", ".pyc", ".pyd"):
                 continue
-            if any(k in item.name.lower() for k in ("license", "notice", "copying", "copyright")):
+            if is_notice(item.name):
                 source = Path(dist.locate_file(item))
                 if source.is_file():
                     put(f"ThirdParty/{dist.name}/{i}-{item.name}", source)
@@ -125,6 +239,7 @@ def payload(app, work):
     inventory = work / "inventory.txt"
     inventory.write_text("\n".join(info), encoding="utf-8-sig")
     put("ThirdParty/inventory.txt", inventory)
+    verify_release_files(files)
     return files
 
 
@@ -180,6 +295,8 @@ def main():
     ms, ls = cast(ptr, POINTER(c_uint32))[2:4]
     if (ms >> 16, ms & 65535, ls >> 16, ls & 65535) != tuple(map(int, numeric.split("."))):
         raise ValueError("Desktop version differs from pyproject.toml. Rebuild the desktop app first.")
+    from desktop.release_assets import prepare, geos_source
+    prepare(geos_source())
     exe = compiler()
     OUTPUT.parent.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=LAB) as temp:

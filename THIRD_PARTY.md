@@ -11,7 +11,28 @@
 
 版本范围见 [pyproject.toml](pyproject.toml)。基础 OCR 来自 rapidocr-onnxruntime 的依赖包。额外模型不自动联网下载。可选排版软件由使用者自行安装，Windows 桌面版 Word、.NET Framework 和 LibreOffice 均未随此项目提供。
 
-使用 `-DirectML` 构建时，文字检测可选用 [onnxruntime-directml 1.22.0](https://pypi.org/project/onnxruntime-directml/1.22.0/)。安装程序会收录该包中的 DirectML 运行库，并将许可、第三方声明和隐私说明放在 `ThirdParty/onnxruntime-directml`。发布前请单独检查随附二进制组件的分发条件和签名服务要求。
+## DirectML 的分发边界
+
+`v1.0.1-beta` 官方安装包使用 [ONNX Runtime 1.22.1 CPU](https://pypi.org/project/onnxruntime/1.22.1/)，不包含 DirectML.dll。自用开发构建保留 `-DirectML` 选项，不能与 `-Installer` 同时使用。初版曾包含 [ONNX Runtime DirectML 1.22.0](https://pypi.org/project/onnxruntime-directml/1.22.0/) 带入的微软 DirectML 1.15.4。
+
+[微软许可](https://www.nuget.org/packages/Microsoft.AI.DirectML/1.15.4/License)第 1(a) 节允许在规定的 Windows / Xbox 应用和服务等场景随附分发，第 2 节涉及数据收集，第 3 节限制单独提供等用途。这项有条件的再分发许可不能证明它符合 [SignPath Foundation 的系统库例外](https://signpath.org/terms)。项目尚未取得该例外的确认。其他微软运行库仍需单独评估。本版安装程序未签名。
+
+随包的 `ThirdParty/ComponentNotices.txt` 提供 OCR、公式模型及 Rust 声明，`ThirdParty/inventory.txt` 记录构建软件和模型哈希。`ThirdParty/onnxruntime/Privacy.md` 保留上游说明。本版在每个工作进程创建推理会话前调用 [ONNX Runtime 的遥测关闭接口](https://github.com/microsoft/onnxruntime/blob/v1.22.1/onnxruntime/__init__.py)。
+
+## Windows beta 随包许可核对
+
+下表记录 Windows 安装包的组件及审查范围。下载端请一并查看 [Code signing policy](docs/code-signing.md) 和 [Privacy policy](docs/privacy.md)。项目源码许可不会改变下列依赖、二进制文件和模型各自的条款。
+
+| 组件 | 许可依据与处理要求 |
+| --- | --- |
+| PDF 解析 | pdfplumber 与 pdfminer.six 为 MIT，pypdf 为 BSD-3-Clause，PDF Oxide 提供 MIT 或 Apache-2.0。保留上游声明。 |
+| PDF 渲染 | [pypdfium2 5.13.0](https://pypi.org/project/pypdfium2/5.13.0/) 的绑定提供 Apache-2.0 或 BSD-3-Clause。PDFium 的 BSD 许可及所含依赖的许可须与二进制一同提供。首版遗漏了该 wheel 的嵌套许可目录。修正版根据 DLL 和 wheel 的 RECORD 校验，并将所用版本的 19 份原文放在 `ThirdParty/pypdfium2/`。 |
+| 编辑及图像 | python-docx 为 MIT，lxml 为 BSD-3-Clause，Pillow 为 MIT-CMU，NumPy 为 BSD-3-Clause。另保留各 Python 发行包中关于编解码器、XML 和数学运行库的第三方声明。 |
+| 原生依赖 | [OpenCV Python](https://pypi.org/project/opencv-python/4.11.0.86/) 包装层和 OpenCV 核心各有许可。上游 Windows wheel 含 FFmpeg，本修正版安装程序排除了未使用的视频 DLL。[Shapely](https://shapely.readthedocs.io/en/stable/) 为 BSD-3-Clause，另带 GEOS。Shapely 2.2.0 使用 GEOS 3.14.1 动态库，适用 LGPL-2.1。安装目录 `ThirdParty/shapely/` 包含许可和[对应的上游源码](https://download.osgeo.org/geos/geos-3.14.1.tar.bz2)。可按 LGPL 条件替换兼容库并调试相关修改。参见 [Windows 构建脚本](https://github.com/shapely/shapely/blob/2.2.0/ci/install_geos.cmd)。 |
+| 推理 | [ONNX Runtime](https://github.com/microsoft/onnxruntime/blob/v1.22.1/LICENSE) 使用 MIT。初版 GPU 构建曾附带的 [DirectML 1.15.4](https://www.nuget.org/packages/Microsoft.AI.DirectML/1.15.4/License) 有微软单独的再分发条款。Windows 运行库另见[微软说明](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files)。不得以 ONNX Runtime 的 MIT 标记概括所有 DLL。 |
+| OCR 权重 | [RapidOCR](https://github.com/RapidAI/RapidOCR#license) 和 [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) 的模型来源及转换声明指向 Apache-2.0。基础 OCR 来自 [rapidocr-onnxruntime 1.4.4](https://pypi.org/project/rapidocr-onnxruntime/1.4.4/)，附加模型版本见下表。应保留模型来源、转换说明和适用的 NOTICE。 |
+| 版面与公式 | PP-DocLayoutV4 模型卡标注 Apache-2.0。Pix2Text MFR 1.5 的[上游](https://huggingface.co/breezedeus/pix2text-mfr-1.5)和社区导出模型卡标注 MIT。RapidLaTeXOCR 和其来源 LaTeX-OCR 均提供 MIT 文本。对应权重和词表随上游发行包提供，独立授权边界仍需向上游确认，不能仅凭代码许可推断。 |
+| 构建及运行库 | [CPython](https://docs.python.org/3/license.html)、[Rust](https://www.rust-lang.org/policies/licenses)、[NSIS](https://nsis.sourceforge.io/License)、[PyInstaller](https://pyinstaller.org/en/stable/license.html) 的分发须遵守各自条款，特别注意 PyInstaller 引导程序例外的适用条件。 |
 
 ## 桌面开发工具
 

@@ -36,7 +36,8 @@ def tensor(gray):
 
 class Model:
     def __init__(self,root):
-        import onnxruntime as ort
+        from .inference import private_runtime
+        ort=private_runtime()
         for k,h in HASHES.items():
             if sha256((root/k).read_bytes()).hexdigest()!=h:raise ValueError('模型校验失败')
         opt=ort.SessionOptions()

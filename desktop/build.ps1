@@ -1,5 +1,6 @@
 ﻿param([switch]$GuiOnly,[switch]$Setup,[switch]$Languages,[switch]$Installer,[switch]$DirectML,[string]$SignThumbprint,[string]$TimestampUrl)
 $ErrorActionPreference = 'Stop'
+if ($Installer -and $DirectML) {throw 'This installer uses the CPU runtime. Use -DirectML only for local development without -Installer.'}
 if ($Installer) { $Languages = $true }
 if ([bool]$SignThumbprint -ne [bool]$TimestampUrl) {throw 'Specify both SignThumbprint and TimestampUrl.'}
 if ($GuiOnly -and ($SignThumbprint -or $DirectML)) {throw 'Use a full build.'}
@@ -40,11 +41,11 @@ if ($Setup) {
     & $python -c 'import sys; sys.exit(0 if sys.version_info[:2]==(3,12) and sys.maxsize>2**32 else 1)'
     if ($LASTEXITCODE -ne 0) {throw 'Expected a Python 3.12 x64 .venv.'}
     if (Test-Path -LiteralPath '.venv\Scripts\pip.exe') {
-        & $python -m pip install -e '.[test,word]' 'pyinstaller==6.22.3'
+        & $python -m pip install -e '.[test,word]' 'pyinstaller==6.22.3' 'shapely==2.2.0' 'onnxruntime==1.22.1' 'pypdfium2==5.13.0'
         if ($LASTEXITCODE -ne 0) {throw 'Dependency setup failed.'}
         & $python -m pip check
     } elseif (Get-Command uv.exe -ErrorAction SilentlyContinue) {
-        & uv.exe pip install --python $python -r pyproject.toml --extra word --extra test 'pyinstaller==6.22.3'
+        & uv.exe pip install --python $python -r pyproject.toml --extra word --extra test 'pyinstaller==6.22.3' 'shapely==2.2.0' 'onnxruntime==1.22.1' 'pypdfium2==5.13.0'
         if ($LASTEXITCODE -ne 0) {throw 'Dependency setup failed.'}
         & uv.exe pip check --python $python
     } else {throw 'Install pip in the project .venv before continuing.'}
@@ -151,7 +152,8 @@ if (-not $GuiOnly) {
     }
 }
 if (-not (Test-Path -LiteralPath "$worker\PaperWordEngine.exe")) {throw 'Run the full build first.'}
-& "$fx/csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /win32icon:"$icon" /out:"$appExe" '/resource:desktop\Main.xaml,Main.xaml' /r:"$fx\WPF\PresentationFramework.dll" /r:"$fx\WPF\PresentationCore.dll" /r:"$fx\WPF\WindowsBase.dll" /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:System.Xaml.dll /r:System.Security.dll .\desktop\Project.cs .\desktop\Workspace.cs .\desktop\Locale.cs '/resource:desktop\strings.tsv,strings.tsv' '/resource:desktop\Review.xaml,Review.xaml' .\desktop\Review.cs .\desktop\Main.cs
+$edition=if ($DirectML -or ($GuiOnly -and (Test-Path -LiteralPath "$worker\_internal\onnxruntime\capi\DirectML.dll"))) { '/define:NUWA_DIRECTML' } else { '/define:NUWA_CPU' }
+& "$fx/csc.exe" /nologo $edition /target:winexe /platform:x64 /optimize+ /codepage:65001 /win32icon:"$icon" /out:"$appExe" '/resource:desktop\Main.xaml,Main.xaml' /r:"$fx\WPF\PresentationFramework.dll" /r:"$fx\WPF\PresentationCore.dll" /r:"$fx\WPF\WindowsBase.dll" /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:System.Xaml.dll /r:System.Security.dll .\desktop\Project.cs .\desktop\Workspace.cs .\desktop\Locale.cs '/resource:desktop\strings.tsv,strings.tsv' '/resource:desktop\Review.xaml,Review.xaml' .\desktop\Review.cs .\desktop\Main.cs
 if ($LASTEXITCODE -ne 0) {throw 'UI build failed'}
 $guide = Join-Path $PSScriptRoot '使用说明.txt'
 [IO.File]::WriteAllText((Join-Path $target (Split-Path -Leaf $guide)),[IO.File]::ReadAllText($guide),[Text.Encoding]::UTF8)

@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import subprocess
 import time
 
-from desktop.make_setup import CHECKSUM, LAB, NSIS, URL, digest
+from desktop.make_setup import CHECKSUM, LAB, NSIS, URL, GEOS_SOURCE, GEOS_SHA256, digest
 from paperword import languages, scanmath16, vision
 
 EXTRA = {
@@ -14,7 +14,12 @@ EXTRA = {
 }
 
 
+def geos_source():
+    return LAB / GEOS_SOURCE, GEOS_SHA256, ("https://download.osgeo.org/geos/" + GEOS_SOURCE,)
+
+
 def inputs():
+    yield geos_source()
     archive = LAB / (NSIS + ".zip")
     yield archive, CHECKSUM, (URL, URL.replace("downloads.", "master.dl."))
     models = LAB / "models"

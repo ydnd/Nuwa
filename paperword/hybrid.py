@@ -35,6 +35,8 @@ class RoutedRecognition:
 
 def load_fast(file):
     # Use only the second recognizer, never a second detector or orientation model.
+    from .inference import private_runtime
+    private_runtime()
     from rapidocr_onnxruntime.main import DEFAULT_CFG_PATH,UpdateParameters,read_yaml,update_model_path,TextRecognizer
     config=update_model_path(read_yaml(DEFAULT_CFG_PATH))
     config=UpdateParameters()(config,rec_model_path=str(file.resolve()),intra_op_num_threads=3,inter_op_num_threads=1)

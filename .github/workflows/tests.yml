@@ -47,7 +47,7 @@ jobs:
     if: >-
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       github.repository_owner_id == '127937198' && github.actor_id == '127937198' &&
-      startsWith(github.event.head_commit.message, 'Release v1.0.0-beta')
+      startsWith(github.event.head_commit.message, 'Release v1.0.1-beta')
     runs-on: windows-latest
     timeout-minutes: 35
     outputs:
@@ -63,7 +63,7 @@ jobs:
         run: |
           python -m venv .venv
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\.venv\Scripts\python.exe -m pip install -e ".[test,word,fast]" "pyinstaller==6.22.3" "numpy==2.3.5" "opencv-python==4.11.0.86" "onnxruntime==1.22.1" "pypdfium2==5.13.0" "reportlab==5.1.3"
+          .\.venv\Scripts\python.exe -m pip install -e ".[test,word,fast]" "pyinstaller==6.22.3" "numpy==2.3.5" "opencv-python==4.11.0.86" "onnxruntime==1.22.1" "pypdfium2==5.13.0" "reportlab==5.1.3" "shapely==2.2.0"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\.venv\Scripts\python.exe -m pip check
       - name: Verify OCR, layout and formula models and the NSIS compiler
@@ -71,19 +71,21 @@ jobs:
       - name: Build the offline x64 installer
         shell: powershell
         run: |
-          & powershell.exe -NoProfile -STA -File .\desktop\build.ps1 -Installer -DirectML
+          & powershell.exe -NoProfile -STA -File .\desktop\build.ps1 -Installer
           if ($LASTEXITCODE -ne 0) { throw "Windows build failed ($LASTEXITCODE)" }
       - name: Install and verify a conversion on a clean runner
         id: verify
         run: |
           $setup = Get-Item .\results\release\Nuwa-Setup-x64.exe
-          if ($setup.VersionInfo.ProductVersion -ne 'v1.0.0 beta') { throw 'Unexpected setup version' }
+          if ($setup.VersionInfo.ProductVersion -ne 'v1.0.1 beta') { throw 'Unexpected setup version' }
           $app = Join-Path $env:LOCALAPPDATA 'Programs\Nuwa'
           if (Test-Path -LiteralPath $app) { throw 'Expected a clean runner' }
           $installer = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -PassThru -Wait -WindowStyle Hidden
           if ($installer.ExitCode -ne 0) { throw "Setup failed ($($installer.ExitCode))" }
           $desktop = Get-Item -LiteralPath (Join-Path $app '女娲.exe')
-          if ($desktop.VersionInfo.ProductVersion -ne 'v1.0.0 beta') { throw 'Unexpected desktop version' }
+          if ($desktop.VersionInfo.ProductVersion -ne 'v1.0.1 beta') { throw 'Unexpected desktop version' }
+          .\.venv\Scripts\python.exe -X utf8 -c "from desktop.make_setup import check_installed; import sys; check_installed(sys.argv[1])" "$app"
+          if ($LASTEXITCODE -ne 0) { throw 'Installed license and runtime verification failed' }
           $engine = Join-Path $app 'PaperWordEngine\PaperWordEngine.exe'
           $env:PAPERWORD_SESSION_DIR = Join-Path $env:RUNNER_TEMP 'nuwa-review'
           .\.venv\Scripts\python.exe -X utf8 -m examples.sample
@@ -104,7 +106,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    name: Publish v1.0.0-beta
+    name: Publish v1.0.1-beta
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -130,6 +132,13 @@ jobs:
           cat > notes.md <<'NOTES'
           女娲把 PDF 和照片转换为可编辑的 Word 文档。普通转换在本机运行，无需安装 Python 或 Office。
 
+          ## 许可与隐私修正
+          - 在各工作进程创建推理会话前关闭 ONNX Runtime 遥测。系统和外部办公软件的诊断设置保持不变。
+          - 补齐 PDFium 及其依赖许可、模型与 Rust 声明，随包提供 GEOS 对应源码。新增代码签名政策和隐私说明。
+          - Windows 安装包采用 CPU 推理，不再随附 DirectML 和未使用的 FFmpeg 视频插件。
+
+          **从 最初的 beta 升级**　请先保存文档并退出女娲，在 Windows 设置中卸载旧版后再安装，避免残留旧组件。原件、成稿和本机修订记录会保留。
+
           ## 安装
           1. 在下方 **Assets** 下载 **Nuwa-Setup-x64.exe**，双击安装。
           2. 从桌面或开始菜单打开「女娲」，拖入文件，点击「开始转换」。
@@ -137,16 +146,17 @@ jobs:
 
           需要 Windows 10 / 11 x64、.NET Framework 4.8 和至少 1 GB 可用空间。本次公开测试版的 Windows 安装包未做代码签名，请核对来源与校验值。
 
-          ## 首版功能
+          ## 主要功能
           - 高保真和自由编辑两种转换目标，支持 PDF、JPG、PNG 批量转换。
-          - 中、英、日、俄、韩离线 OCR，内置版面及印刷公式识别模型，可选 DirectML 加速。
+          - 中、英、日、俄、韩离线 OCR，内置版面及印刷公式识别模型。
           - 质量评分、问题页定位、逐页对照和另存修订稿。使用 Word 或 LibreOffice 精校需要另行安装对应软件。
 
           旧书竖排、低清照片、混排文字、公式和密集表格仍可能出现识别或分页差异。请对照原件核对金额、编号和签章。
 
-          **English** · Download **Nuwa-Setup-x64.exe** for Windows 10/11 x64. This beta includes offline OCR for five languages. The Windows installer is unsigned.
+          **English** · Download **Nuwa-Setup-x64.exe** for Windows 10/11 x64. Uninstall the original beta first. This CPU build includes offline OCR for five languages and the missing PDFium notices. It disables ONNX Runtime telemetry before creating inference sessions. The installer is unsigned.
 
           NOTES
           printf '[使用指南](https://github.com/%s/blob/%s/docs/guide.md) · [English](https://github.com/%s/blob/%s/docs/en.md)\n\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> notes.md
+          printf '[Code signing policy](https://github.com/%s/blob/%s/docs/code-signing.md) · [Privacy policy](https://github.com/%s/blob/%s/docs/privacy.md) · [Third-party notices](https://github.com/%s/blob/%s/THIRD_PARTY.md)\n\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> notes.md
           printf '**SHA-256**\n\n    %s\n' "$EXPECTED" >> notes.md
-          gh release create v1.0.0-beta "$file" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "女娲 v1.0.0 beta" --notes-file notes.md
+          gh release create v1.0.1-beta "$file" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "女娲 v1.0.1 beta" --notes-file notes.md

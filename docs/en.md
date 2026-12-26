@@ -6,7 +6,13 @@
 <p align="center">Windows x64 · Local processing · Five interface languages · Apache 2.0</p>
 <p align="center"><a href="../README.md">简体中文</a> · <b>English</b> · <a href="ja.md">日本語</a> · <a href="ru.md">Русский</a> · <a href="ko.md">한국어</a></p>
 
-**Nuwa v1.0.0 beta · Windows x64**　[Developer guide](development.md) · [Optional models](../THIRD_PARTY.md)
+**Nuwa v1.0.1 beta · Windows x64**　[Developer guide](development.md) · [Optional models](../THIRD_PARTY.md)
+
+[Code signing policy](code-signing.md) · [Privacy policy](privacy.md)
+
+The Windows installer now uses CPU inference and disables ONNX Runtime telemetry before creating model sessions. Uninstall the original beta before installing this update. Your documents and review records are retained.
+
+This beta installer is unsigned. See the privacy policy for local review records and Windows runtime diagnostics.
 
 Nuwa extracts text and tables, keeps illustrations and lets you check uncertain values before editing. Standard conversion runs locally without Microsoft Office.
 

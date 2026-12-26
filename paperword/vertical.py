@@ -136,6 +136,8 @@ def short_upright(ocr,img,rows):
 
 
 def reread(ocr,img,rows):
+    from .inference import private_runtime
+    private_runtime()
     from rapidocr_onnxruntime import RapidOCR
     ids=[i for i,(b,t,c) in enumerate(rows) if len(t)>=4 and
          np.ptp(np.asarray(b)[:,1])>5*np.ptp(np.asarray(b)[:,0]) and

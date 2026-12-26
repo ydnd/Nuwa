@@ -6,13 +6,19 @@
 <p align="center">Windows x64　·　离线处理　·　五种界面语言　·　Apache 2.0</p>
 <p align="center"><b>简体中文</b> · <a href="docs/en.md">English</a> · <a href="docs/ja.md">日本語</a> · <a href="docs/ru.md">Русский</a> · <a href="docs/ko.md">한국어</a></p>
 
-**Windows x64 · v1.0.0 beta**　[下载与安装](docs/guide.md#下载安装)　·　[使用教程](docs/guide.md)　·　[开发指南](docs/development.md)
+**Windows x64 · v1.0.1 beta**　[下载与安装](docs/guide.md#下载安装)　·　[使用教程](docs/guide.md)　·　[开发指南](docs/development.md)
 
 女娲会把能提取的文字、表格和插图放回 DOCX，并标出值得核对的地方。一份输入只在目标文件夹里生成一份 Word 文档。普通转换无需安装 Office。
 
 ## 下载 Windows 版
 
-> 在本仓库的 **Releases** 打开标有 **Pre-release** 的 `v1.0.0-beta`，展开 **Assets**，只下载 **`Nuwa-Setup-x64.exe`**。若页面只有 Source code，说明该版本还没有上传安装程序。
+[Code signing policy](docs/code-signing.md) · [隐私说明 / Privacy policy](docs/privacy.md)
+
+修正版使用 CPU，内置五语 OCR、版面与公式模型，默认关闭应用内 ONNX Runtime 遥测。安装程序尚未签名，请核对发布页的 SHA-256。
+
+> 在本仓库的 **Releases** 打开标有 **Pre-release** 的 `v1.0.1-beta`，展开 **Assets**，只下载 **`Nuwa-Setup-x64.exe`**。若页面只有 Source code，说明该版本还没有上传安装程序。
+
+**从首版升级**　请先在 Windows 设置中卸载旧版，避免旧的 GPU 或视频组件残留。原件、成稿和本机修订记录会保留。
 
 1. **安装**　双击下载的 EXE，保留「创建桌面快捷方式」，点击「安装」。只为当前 Windows 账户安装，无需命令行。
 2. **打开**　安装完成后勾选「启动女娲」，也可以双击桌面图标或从开始菜单搜索「女娲」。
@@ -22,7 +28,7 @@
 
 ![女娲 · zh](docs/assets/home-zh.png)
 
-**转换与复核**　提供[高保真与自由编辑、评分和问题页定位](docs/guide.md#转换目标和质量复核)，支持部分双栏正文、带横线的公文和带表头印章的表格重排，可选 GPU 文字检测。
+**转换与复核**　提供[高保真与自由编辑、评分和问题页定位](docs/guide.md#转换目标和质量复核)，支持部分双栏正文、带横线的公文和带表头印章的表格重排。
 
 ## 第一次使用
 
@@ -54,7 +60,7 @@
 - 界面支持**简体中文、English、日本語、Русский、한국어**。右上角切换并记住选择。界面语言与文档内容、OCR 模型相互独立。在「转换设置 → 识别语言」选择中文和英文、日语、俄语或韩语。安装版默认自动判断，可手动指定。[源码版模型准备](THIRD_PARTY.md)。
 - 清晰的电子文档通常更容易编辑。低清照片、手写、密集跨页表、复杂公式可能识别有误，部分内容会保留为图片。
 - 签章可尽量保留原件中的可见外观。请在原 PDF 验证数字签名，编辑后检查日期与签章位置。
-- 转换在本机完成。复核清单在窗口里查看，主动另存时才写出。继续修订需要本机记录和原件，详见[文件与隐私](docs/guide.md#文件与隐私)。
+- 转换在本机完成。复核清单可在窗口查看。程序会生成临时报告和本机修订记录，另存清单时会额外生成文件。继续修订需要本机记录和原件，详见[文件与隐私](docs/guide.md#文件与隐私)。
 
 ## 开发与许可
 

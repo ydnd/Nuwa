@@ -60,6 +60,7 @@ Page custom DonePage DoneLeave
 !insertmacro Localize Tip "Drop a PDF, JPG or PNG into the window. Your Word file will be saved beside the original by default." "把 PDF、JPG 或 PNG 拖入窗口即可开始。Word 文档默认保存在原文件旁边。" "PDF、JPG、PNG をウィンドウにドラッグします。Word は既定で元ファイルと同じフォルダーに保存されます。" "Перетащите PDF, JPG или PNG в окно. По умолчанию документ Word сохраняется рядом с оригиналом." "PDF, JPG 또는 PNG를 창에 끌어다 놓으세요. Word 문서는 기본적으로 원본과 같은 폴더에 저장됩니다."
 !insertmacro Localize Requirement "Requires Windows 10 or 11 x64 and .NET Framework 4.8." "需要 64 位 Windows 10 或 11 及 .NET Framework 4.8。" "Windows 10 または 11 x64 と .NET Framework 4.8 が必要です。" "Требуется Windows 10 или 11 x64 и .NET Framework 4.8." "Windows 10 또는 11 x64 및 .NET Framework 4.8이 필요합니다."
 !insertmacro Localize Busy "Close Nuwa and try again." "请先关闭女娲，等待转换结束后再试。" "女娲 を終了してから再試行してください。" "Закройте Nuwa и повторите попытку." "女娲를 닫고 다시 시도하세요."
+!insertmacro Localize OldRuntime "Uninstall the older Nuwa beta in Windows Settings first. Your documents will remain." "请先在 Windows 设置中卸载旧版女娲，再运行安装程序。原件和成稿会保留。" "Windows の設定で旧ベータ版をアンインストールしてから再実行してください。文書は保持されます。" "Сначала удалите предыдущую бета-версию через настройки Windows. Документы сохранятся." "Windows 설정에서 이전 베타 버전을 먼저 제거하세요. 문서는 유지됩니다."
 !insertmacro Localize Occupied "Installation folder is already in use. No files changed." "安装目录已有其他内容，未修改任何文件。" "インストール先は使用中です。変更はありません。" "Папка установки занята. Файлы не изменены." "설치 폴더가 이미 사용 중입니다. 파일은 변경되지 않았습니다."
 !insertmacro Localize Space "Free up 1 GB on the installation drive and try again." "请在安装盘预留至少 1 GB 可用空间后重试。" "1 GB 以上の空き容量を確保してください。" "Освободите не менее 1 ГБ места на диске." "설치 드라이브에 1GB 이상 여유 공간이 필요합니다."
 !insertmacro Localize Repair "Install again to repair the application." "安装未完成，请重新运行安装程序修复。" "再度インストールしてください。" "Повторите установку для восстановления файлов." "다시 설치하여 복구하세요."
@@ -113,6 +114,11 @@ Function .onInit
     ${OrIf} $Owned != ""
       !insertmacro Guard Occupied
     ${EndIf}
+  ${EndIf}
+  ; Leave cleanup of the previous package to its own uninstaller.
+  ${If} ${FileExists} "$INSTDIR\PaperWordEngine\_internal\onnxruntime\capi\DirectML.dll"
+  ${OrIf} ${FileExists} "$INSTDIR\PaperWordEngine\_internal\cv2\opencv_videoio_ffmpeg4110_64.dll"
+    !insertmacro Guard OldRuntime
   ${EndIf}
   ${GetRoot} "$INSTDIR" $1
   ${DriveSpace} "$1\" "/D=F /S=M" $0

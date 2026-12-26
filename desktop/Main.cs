@@ -15,9 +15,9 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyTitle("女娲")]
 [assembly: AssemblyProduct("女娲")]
 [assembly: AssemblyDescription("PDF 和照片转 Word")]
-[assembly: AssemblyVersion("1.0.0.1")]
-[assembly: AssemblyFileVersion("1.0.0.1")]
-[assembly: AssemblyInformationalVersion("v1.0.0 beta")]
+[assembly: AssemblyVersion("1.0.1.1")]
+[assembly: AssemblyFileVersion("1.0.1.1")]
+[assembly: AssemblyInformationalVersion("v1.0.1 beta")]
 
 namespace PaperWord {
     public class Entry {
@@ -155,6 +155,9 @@ namespace PaperWord {
             using (var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))
                 w=(Window)XamlReader.Load(stream);
             FitWorkArea(w);
+#if NUWA_CPU
+            Ctrl<CheckBox>("Gpu").Visibility=Visibility.Collapsed;
+#endif
             Btn("Options").Click+=(s,e)=>SettingsVisible(Ctrl<Border>("OptionsCard").Visibility!=Visibility.Visible);
             Btn("CloseSettings").Click+=(s,e)=>SettingsVisible(false);
             queue=Ctrl<ListBox>("Queue");

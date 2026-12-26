@@ -61,6 +61,60 @@ class InstallerTests(unittest.TestCase):
                     prepare((path,'0'*64,item[2]))
                 self.assertFalse(path.exists())
 
+    def test_pdfium_includes_nested_licenses_and_checks_binary(self):
+        import base64
+        import hashlib
+        from importlib.metadata import PackagePath
+        from types import SimpleNamespace
+        from desktop.make_setup import pdfium_notices
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            dll = PackagePath("pypdfium2_raw/pdfium.dll")
+            (root / dll).parent.mkdir()
+            (root / dll).write_bytes(b"fixture")
+            packaged = root / "packaged.dll"
+            packaged.write_bytes(b"fixture")
+            names = ["LICENSES/Apache-2.0.txt", "LICENSES/BSD-3-Clause.txt",
+                     "data/windows_x64/BUILD_LICENSES/pdfium.txt",
+                     "data/windows_x64/BUILD_LICENSES/pdfium-binaries.txt",
+                     "data/windows_x64/BUILD_LICENSES/icu.txt"]
+            files = [dll]
+            for name in names:
+                p = PackagePath("pypdfium2-x.dist-info/licenses/" + name)
+                (root / p).parent.mkdir(parents=True, exist_ok=True)
+                (root / p).write_bytes(name.encode())
+                value = base64.urlsafe_b64encode(hashlib.sha256(name.encode()).digest()).decode().rstrip("=")
+                p.hash = SimpleNamespace(mode="sha256", value=value)
+                files.append(p)
+            dist = SimpleNamespace(files=files, locate_file=lambda p: root / p)
+            actual = pdfium_notices(dist, packaged)
+            self.assertEqual({k.as_posix() for k in actual}, set(names))
+            packaged.write_bytes(b"other")
+            with self.assertRaises(ValueError):
+                pdfium_notices(dist, packaged)
+            packaged.write_bytes(b"fixture")
+            (root / files[-1]).write_bytes(b"altered")
+            with self.assertRaises(ValueError):
+                pdfium_notices(dist, packaged)
+            dist.files = files[:-2]
+            with self.assertRaises(ValueError):
+                pdfium_notices(dist, packaged)
+
+    def test_notice_spelling_and_non_license_data(self):
+        from desktop.make_setup import is_notice
+        self.assertTrue(is_notice("LICENCE"))
+        self.assertTrue(is_notice("LICENSE_GEOS"))
+        self.assertTrue(is_notice("ThirdPartyNotices.txt"))
+        self.assertFalse(is_notice("haarcascade_license_plate_rus_16stages.xml"))
+
+    def test_cpu_installer_excludes_optional_video_and_directml(self):
+        from desktop.make_setup import verify_release_files, video_plugin
+        self.assertTrue(video_plugin('opencv_videoio_ffmpeg4110_64.dll'))
+        self.assertFalse(video_plugin('cv2.pyd'))
+        for name in ('DirectML.dll', 'opencv_videoio_ffmpeg4110_64.dll'):
+            with self.assertRaisesRegex(ValueError, "Unexpected runtime"):
+                verify_release_files({PureWindowsPath("lib", name): Path(name)})
+
     def test_manifest_names(self):
         from desktop.make_setup import checked_name
         self.assertEqual(checked_name("女娲.exe").name, "女娲.exe")

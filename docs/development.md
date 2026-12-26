@@ -20,15 +20,17 @@ powershell.exe -NoProfile -STA -File .\desktop\build.ps1 -Setup -Installer
 - 首次构建需联网。封装工具从 [NSIS 官方文件目录](https://sourceforge.net/projects/nsis/files/NSIS%203/3.13/) 下载 `nsis-3.13.zip` 并核对 SHA-256。手动准备时将该文件放在 `.lab\nsis-3.13.zip`。无需将编译器安装到系统中。
 - 同一工作区已经构建好桌面版且仅修改安装脚本时，可运行 `.\.venv\Scripts\python.exe -B -X utf8 -m desktop.make_setup`。它读取 PyInstaller 文件清单和已验证的模型，包含许可文本，按同一清单生成卸载步骤。修改程序或依赖后请执行完整构建。
 - 发布前在没有开发环境的测试账户检查安装、转换、升级和卸载。检查组件许可、模型分发条件及代码签名。若签名改变了 EXE，使用 `Get-FileHash -Algorithm SHA256 .\results\release\Nuwa-Setup-x64.exe` 重新计算发布校验值。
-- 首次发布时，在 GitHub **Releases** 使用标签 `v1.0.0-beta`，标题「女娲 v1.0.0 beta」，勾选 **Set as a pre-release**。对应的 Python 包版本为 `1.0.0b1`，Windows 文件版本为 `1.0.0.1`。在附件区上传上述 EXE，说明支持系统、模型范围、签名情况和最终 SHA-256。源代码由 GitHub 另行提供。发布后从 **Assets** 下载并核对文件，勿把安装程序、缓存或模型提交到 Git。
+- 发布修正版时，在 GitHub **Releases** 使用标签 `v1.0.1-beta`，标题「女娲 v1.0.1 beta」，勾选 **Set as a pre-release**。对应的 Python 包版本为 `1.0.1b1`，Windows 文件版本为 `1.0.1.1`。在附件区上传上述 EXE，说明支持系统、模型范围、签名情况和最终 SHA-256。源代码由 GitHub 另行提供。发布后从 **Assets** 下载并核对文件，勿把安装程序、缓存或模型提交到 Git。
 
-The command above produces one offline Windows x64 installer at `results\release\Nuwa-Setup-x64.exe`. It includes the three additional OCR models. Upload the EXE to the `v1.0.0-beta` GitHub pre-release and list the final SHA-256 in the release notes. The development folder below is not required by end users.
+The command above produces one offline Windows x64 installer at `results\release\Nuwa-Setup-x64.exe`. It includes the three additional OCR models. Upload the EXE to the `v1.0.1-beta` GitHub pre-release and list the final SHA-256 in the release notes. The development folder below is not required by end users.
 
-## 首版自动发布
+安装程序会核对实际 PDFium DLL 与 wheel，并将嵌套许可按原目录随附。准备阶段还会下载经 SHA-256 固定的 GEOS 3.14.1 对应源码，与 Shapely 2.2.0 的动态库一同分发。升级相关依赖时须同步核查版本、原文和源码。旧 GPU 版请先卸载再安装。
 
-仓库所有者推送到 `main` 且提交说明以 `Release v1.0.0-beta` 开头时，Nuwa checks 在常规检查通过后构建首版。普通分支提交及拉取请求不会发布。标签和 Release 由发布任务创建，已存在的发布不会被覆盖。
+## 修正版自动发布
 
-- 构建阶段只读仓库。先核验五语 OCR、快速识别、版面和公式模型以及 NSIS 的 SHA-256，再运行带 DirectML 的 Windows 构建。
+仓库所有者推送到 `main` 且提交说明以 `Release v1.0.1-beta` 开头时，Nuwa checks 在常规检查通过后构建本版。普通分支提交及拉取请求不会发布。标签和 Release 由发布任务创建，已存在的发布不会被覆盖。
+
+- 构建阶段只读仓库。先核验五语 OCR、快速识别、版面与公式模型、GEOS 对应源码和 NSIS 的 SHA-256，再构建 CPU 安装包。安装完成后逐个对照上游 PDFium 许可及摘要，并检查政策文档、运行库和 GEOS 文件。
 - 在 GitHub 托管的独立 Windows 环境静默安装，使用安装后的本地引擎转换合成报价单，核对输出文件数量、表格尺寸和三个报价行的数值。
 - 只有最后的发布任务有写入权限。它复核安装包 SHA-256 及目标提交，再发布一个 EXE 和说明。正式发布前可在独立构建目录运行 `python -m desktop.release_assets` 准备同一组资源。
 
@@ -37,6 +39,15 @@ The command above produces one offline Windows x64 installer at `results\release
 - 核对 Git 作者、提交者、提交说明及标签信息。需要隐藏邮箱时，请使用 [GitHub 提供的隐私邮箱](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)。网页上的提交身份需单独核对。
 - 检查实际提交列表及历史记录。原件、成稿、回印、复核清单、缓存、凭据和开发日志应留在本机。新增截图请使用合成数据，检查可见内容、文件名和图片元数据后再放行。
 - 检查最终安装程序的文件清单、程序版本信息和签名中显示的发布者。发布附件只选经过检查的安装程序，避免上传开发目录或本机快捷方式。
+
+## 发布前签名核对
+
+请先看[签名政策](code-signing.md)和[隐私说明](privacy.md)。现有 CI 自动发布未签名 beta，不能把它直接当作基金会签名流程使用。准备签名版本时先完成以下检查。
+
+1. 对照安装清单核验每个组件和模型的来源、许可、随附声明以及适用的源码提供方式。单独审核 DirectML、随附的 Windows 运行库和第三方引导程序。不能确认符合条件的文件应先排除或取得明确答复。
+2. 统一安装程序、桌面程序、界面库和引擎的产品名、产品版本和文件版本。逐个核对实际 PE 资源。明确元数据限制和签名白名单，避免通配签名第三方二进制文件。
+3. 在获批后接入可验证的托管构建。签名请求必须关联审核通过的提交和本次构建产物，逐次人工批准。先签自己的内部组件，核验后打包，再对最终安装程序发起独立的签名请求。
+4. 在干净账户测试签名安装程序的安装、启动、转换、修复和卸载，确认签名和时间戳，再计算最终文件 SHA-256。更新下载页上的签名状态及政策链接。保留实际验证记录。
 
 ## Windows 数字签名
 
@@ -66,7 +77,7 @@ Get-AuthenticodeSignature -LiteralPath .\results\release\Nuwa-Setup-x64.exe |
 powershell.exe -NoProfile -STA -File .\desktop\build.ps1 -Setup -Languages
 ```
 
-需要 GPU 文字检测时，在上面的完整构建命令后追加 `-DirectML`。发布构建也可加这个开关。它将 ONNX Runtime DirectML 准备到独立目录，运行时仍默认使用 CPU。仅在客户端启用 GPU 并且 DirectML 可用时才尝试加速检测，文字识别仍走 CPU。开发时运行 Python 源码需在运行环境中提供支持 DirectML 的 ONNX Runtime。
+仅在开发机试用 GPU 文字检测时，可在不带 `-Installer` 的完整构建命令中追加 `-DirectML`。官方安装包仅采用 CPU 运行库。它将 ONNX Runtime DirectML 准备到独立目录，运行时仍默认使用 CPU。仅在客户端启用 GPU 并且 DirectML 可用时才尝试加速检测，文字识别仍走 CPU。开发时运行 Python 源码需在运行环境中提供支持 DirectML 的 ONNX Runtime。
 
 After installing the prerequisites below, run the command above from the checkout root. Keep the entire output folder intact. Double-click `女娲.exe` to start. The launcher needs `PaperWordUI.dll` and the full `PaperWordEngine` directory. A desktop shortcut can point to the launcher. Omit `-Languages` to skip downloading additional weights. Rebuild without switches after setup. Optional visual layout and formula weights are listed in [THIRD_PARTY.md](../THIRD_PARTY.md).
 

@@ -10,6 +10,8 @@
 !/docs/ja.md
 !/docs/ko.md
 !/docs/release.md
+!/docs/code-signing.md
+!/docs/privacy.md
 !/docs/ru.md
 !/docs/assets/
 !/docs/assets/compare-en.png
@@ -60,6 +62,7 @@
 !/desktop/sign.ps1
 !/desktop/nuwa.nsi
 !/desktop/RapidAI-LICENSE.txt
+!/desktop/ComponentNotices.txt
 !/desktop/使用说明.txt
 !/.github/
 !/.github/workflows/

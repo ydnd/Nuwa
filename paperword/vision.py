@@ -22,7 +22,8 @@ def root():
     return (Path(sys._MEIPASS) if getattr(sys,'frozen',False) else Path(__file__).resolve().parents[1]/'.lab')/'models'
 
 def load(directory,name):
-    import onnxruntime as ort
+    from .inference import private_runtime
+    ort=private_runtime()
     path=root()/directory/name
     if sha256(path.read_bytes()).hexdigest()!=FILES[name]:raise ValueError('视觉模型校验失败')
     opt=ort.SessionOptions()
