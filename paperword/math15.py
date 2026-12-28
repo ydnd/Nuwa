@@ -245,6 +245,25 @@ def write(doc,line,cursor,width):
     fmt.left_indent=Pt(max(0,line.box.left))
     fmt.space_before=Pt(max(0,line.box.top-cursor-1))
     fmt.line_spacing=Pt(max(line.size*1.42,line.box.h+5))
+    if not line.label and b'undOvr' in line.equation:
+        # A display paragraph allows Word to keep the bounds above and below
+        # the sum. An adjacent ordinary run forces the smaller inline form.
+        from docx.enum.text import WD_LINE_SPACING
+        from .writer import spacer
+        gap=fmt.space_before.pt
+        if gap>=1:
+            spacer(p.insert_paragraph_before(),gap)
+            fmt.space_before=Pt(0)
+        fmt.line_spacing=Pt(max(line.size*1.4,line.box.h-2))
+        fmt.line_spacing_rule=WD_LINE_SPACING.AT_LEAST
+        p._p.append(node('oMathPara',node('oMathParaPr',node('jc',val='left')),
+                         ET.fromstring(line.equation)))
+        return max(cursor,line.box.top-1)+fmt.line_spacing.pt
+    if b':nary' in line.equation:
+        from docx.enum.text import WD_LINE_SPACING
+        fmt.line_spacing_rule=WD_LINE_SPACING.AT_LEAST
+        p.add_run().font.size=Pt(max(6,line.size*.90))
+        fmt.left_indent=Pt(max(0,line.box.left-line.size*1.5))
     p.add_run('\u200b').font.size=Pt(2)
     p._p.append(ET.fromstring(line.equation))
     if line.label:

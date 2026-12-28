@@ -13,7 +13,7 @@
 
 ## DirectML 的分发边界
 
-`v1.0.1-beta` 官方安装包使用 [ONNX Runtime 1.22.1 CPU](https://pypi.org/project/onnxruntime/1.22.1/)，不包含 DirectML.dll。自用开发构建保留 `-DirectML` 选项，不能与 `-Installer` 同时使用。初版曾包含 [ONNX Runtime DirectML 1.22.0](https://pypi.org/project/onnxruntime-directml/1.22.0/) 带入的微软 DirectML 1.15.4。
+`v1.1.0-beta` 官方安装包使用 [ONNX Runtime 1.22.1 CPU](https://pypi.org/project/onnxruntime/1.22.1/)，不包含 DirectML.dll。自用开发构建保留 `-DirectML` 选项，不能与 `-Installer` 同时使用。初版曾包含 [ONNX Runtime DirectML 1.22.0](https://pypi.org/project/onnxruntime-directml/1.22.0/) 带入的微软 DirectML 1.15.4。
 
 [微软许可](https://www.nuget.org/packages/Microsoft.AI.DirectML/1.15.4/License)第 1(a) 节允许在规定的 Windows / Xbox 应用和服务等场景随附分发，第 2 节涉及数据收集，第 3 节限制单独提供等用途。这项有条件的再分发许可不能证明它符合 [SignPath Foundation 的系统库例外](https://signpath.org/terms)。项目尚未取得该例外的确认。其他微软运行库仍需单独评估。本版安装程序未签名。
 

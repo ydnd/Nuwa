@@ -15,9 +15,9 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyTitle("女娲")]
 [assembly: AssemblyProduct("女娲")]
 [assembly: AssemblyDescription("PDF 和照片转 Word")]
-[assembly: AssemblyVersion("1.0.1.1")]
-[assembly: AssemblyFileVersion("1.0.1.1")]
-[assembly: AssemblyInformationalVersion("v1.0.1 beta")]
+[assembly: AssemblyVersion("1.1.0.1")]
+[assembly: AssemblyFileVersion("1.1.0.1")]
+[assembly: AssemblyInformationalVersion("v1.1.0 beta")]
 
 namespace PaperWord {
     public class Entry {
@@ -77,6 +77,8 @@ namespace PaperWord {
         public string renderer {get;set;}
         public string quality {get;set;}
         public int imagesOnly {get;set;}
+        public int pageConflicts {get;set;}
+        public int[] crossPages {get;set;}
     }
 
     public partial class Desktop {
@@ -118,7 +120,8 @@ namespace PaperWord {
           "使用本机 LibreOffice 回印校正。用 Word 打开时分页可能变化。",
           "后台调用桌面 Word 回印校正。无需安装插件，适合日常材料。",
           "后台调用桌面 Word 比较多种版式，适合重要表单。无需安装插件。",
-          "优先使用 Word 快速精校。启动失败时尝试 LibreOffice，均不可用时本地转换。"};
+          "优先使用 Word 快速精校。启动失败时尝试 LibreOffice，均不可用时本地转换。",
+          "用 Word 和 LibreOffice 分别检查同一份成稿，耗时较长。缺少软件时使用可用模式，完成后显示实际模式。"};
         T Ctrl<T>(string name) where T:FrameworkElement { return (T)w.FindName(name); }
         Button Btn(string name) {return Ctrl<Button>(name);}
         Entry Selected {get{return queue.SelectedItem as Entry;}}
@@ -285,6 +288,8 @@ namespace PaperWord {
             Ctrl<ComboBox>("Formula").SelectionChanged+=(s,e)=>Tips();
             Ctrl<CheckBox>("Photo").Checked+=(s,e)=>Tips();
             Ctrl<CheckBox>("Photo").Unchecked+=(s,e)=>Tips();
+            Ctrl<CheckBox>("NativeChart").Checked+=(s,e)=>Ctrl<CheckBox>("ChartData").IsChecked=false;
+            Ctrl<CheckBox>("ChartData").Checked+=(s,e)=>Ctrl<CheckBox>("NativeChart").IsChecked=false;
             Ctrl<CheckBox>("CorrectImages").Checked+=(s,e)=>Tips();
             Ctrl<CheckBox>("CorrectImages").Unchecked+=(s,e)=>Tips();
             Tips();
@@ -513,6 +518,9 @@ namespace PaperWord {
             var options=new Workspace.Options{Mode=3,CorrectImages=1};
             if(Workspace.Plan(options,"1， 3-5")!="--mode calibrate --ocr auto --pages 1,3-5"||
                 Workspace.Plan(options,"1 2")!=null)throw new Exception("Rust option mapping");
+            options.Mode=5;
+            if(Ctrl<ComboBox>("Mode").Items.Count!=6 || Workspace.Plan(options,"")!="--mode cross --ocr auto")
+                throw new Exception("Cross-check mode mapping");
         }
 #endif
         void Draw(Entry item,string state,string detail,string color,Func<string> summary=null){
@@ -548,6 +556,9 @@ namespace PaperWord {
             var profile=(ComboBoxItem)Ctrl<ComboBox>("OcrLanguage").SelectedItem;
             if(Ctrl<ComboBox>("Goal").SelectedIndex==1)suffix+=" --goal editable";
             if(options.Ocr!=1&&Ctrl<CheckBox>("Gpu").IsChecked==true)suffix+=" --gpu";
+            if(Ctrl<CheckBox>("NativeChart").IsChecked==true)suffix+=" --native-chart";
+            if(Ctrl<CheckBox>("InplaceCharts").IsChecked==true)suffix+=" --inplace-charts";
+            else if(Ctrl<CheckBox>("ChartData").IsChecked==true)suffix+=" --chart-data";
             if(options.Ocr!=1 && (string)profile.Tag!="zh")suffix+=" --ocr-language "+(string)profile.Tag;
             SettingsVisible(false);
             busy=true;stop=false;bar.Value=0;
@@ -605,8 +616,13 @@ namespace PaperWord {
                     Func<string> summary=()=>{
                         if(warning!=null)return warning;
                         string desc=L.F("{0} 页",result.total)+"   ·   "+L.F("{0} 秒",result.seconds.ToString("0.0"));
-                        if(options.Mode==4 && result.renderer!=null)desc=L.T(result.renderer)+"   ·   "+desc;
-                        if(result.pages!=0)desc+="   ·   "+L.F("回印 {0} 页",result.pages);
+                        if(result.crossPages!=null && result.crossPages.Length==2){
+                            desc=L.F("Word {0} 页，LibreOffice {1} 页",result.crossPages[0],result.crossPages[1])+"   ·   "+desc;
+                            if(result.pageConflicts>0)desc=L.F("{0} 处分页差异",result.pageConflicts)+"   ·   "+desc;
+                        }else{
+                            if((options.Mode==4||options.Mode==5)&&result.renderer!=null)desc=L.T(result.renderer)+"   ·   "+desc;
+                            if(result.pages!=0)desc+="   ·   "+L.F("回印 {0} 页",result.pages);
+                        }
                         desc+="   ·   "+(result.count>0?L.F("复核 {0} 项",result.count):L.T("无优先复核项"));
                         if(result.assessment!=null){
                             var a=result.assessment;

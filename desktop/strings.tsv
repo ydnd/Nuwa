@@ -1,4 +1,14 @@
 转换设置	Settings	変換設定	Настройки	변환 설정
+交叉精校	Cross-check	相互校正	Перекрёстная проверка	교차 교정
+用 Word 和 LibreOffice 分别检查同一份成稿，耗时较长。缺少软件时使用可用模式，完成后显示实际模式。	Check the same document in Word and LibreOffice. This takes longer. If either is unavailable, the mode used is shown after conversion.	同じ文書を Word と LibreOffice で確認するため時間がかかります。使えるモードで変換し、結果に表示します。	Проверка в Word и LibreOffice занимает больше времени. Если приложение недоступно, после конвертации будет указан использованный режим.	Word와 LibreOffice로 같은 문서를 검사하므로 시간이 더 걸립니다. 사용 가능한 모드로 변환 후 결과에 표시합니다.
+Word {0} 页，LibreOffice {1} 页	Word {0} pp. · LibreOffice {1} pp.	Word {0} ページ、LibreOffice {1} ページ	Word {0} стр., LibreOffice {1} стр.	Word {0}쪽, LibreOffice {1}쪽
+{0} 处分页差异	{0} pagination differences	改ページの差異 {0} 件	Расхождений разбивки: {0}	페이지 차이 {0}곳
+附加柱形图数据表	Append bar chart data	棒グラフのデータ表を追加	Добавить данные диаграмм	막대 차트 데이터 표 추가
+原位编辑图表（实验）	Edit charts in place (experimental)	グラフを元の位置で編集（試験機能）	Редактировать диаграммы на месте (эксперимент)	제자리에서 차트 편집(실험)
+高保真模式下尝试还原带完整数值标签的百分比柱图、折线图和组合图。数据无法核对时保留常规转换结果。	High fidelity mode supports percentage bar, line and combination charts with complete labels. Unverified data keeps the standard conversion.	高精度モードでは全数値が表示された割合の棒・折れ線・複合グラフを復元します。値を検証できない場合は通常の変換結果を保持します。	В режиме точной вёрстки поддерживаются столбчатые, линейные и комбинированные диаграммы с полными процентными подписями. Если значения не подтверждены, сохраняется обычный результат.	고품질 모드에서 수치가 모두 표시된 백분율 막대, 꺾은선 및 혼합 차트를 복원합니다. 수치를 확인할 수 없으면 일반 변환 결과를 유지합니다.
+附加可编辑柱形图	Append editable column chart	編集可能な縦棒グラフを追加	Добавить редактируемую диаграмму	편집 가능한 세로 막대 차트 추가
+仅限已核对的年度百分比。在文末附加图表，使用编辑数据修改柱形，原图保持不变。	Verified annual percentages only. Use Edit Data on the appended chart. The original stays unchanged.	確認した年別の割合のみを対象にします。末尾のグラフでデータを編集できます。元の図は変わりません。	Только проверенные годовые проценты. Выберите «Изменить данные» в диаграмме в конце документа. Исходное изображение не меняется.	확인된 연도별 백분율만 사용합니다. 문서 끝의 차트에서 데이터 편집을 선택해 막대를 수정하세요. 원본은 바뀌지 않습니다.
+仅提取能核对的年度百分比。原稿预览不含附表，修改附表不会改变原图。	Only verified annual percentages are included. The preview excludes the table. Editing it does not change the chart.	確認できた年別の割合のみを収録します。プレビューに付表は含まれません。表の編集は元のグラフに反映されません。	Только проверенные годовые проценты. Таблица не видна в предпросмотре. Её изменение не меняет диаграмму.	확인된 연도별 백분율만 포함합니다. 미리 보기에는 표가 표시되지 않으며 표를 수정해도 원본 차트는 바뀌지 않습니다.
 页码、扫描识别、公式与照片校正	Pages, OCR, equations and photo correction	ページ、OCR、数式、写真補正	Страницы, OCR, формулы и коррекция фото	페이지, OCR, 수식 및 사진 보정
 继续修订	Resume editing	編集を再開	Продолжить правку	이어서 편집
 选择本机转换过的 DOCX，继续上次的修订	Resume edits to a DOCX created on this computer	このPCで変換したDOCXの編集を再開	Продолжить правку DOCX, созданного на этом компьютере	이 컴퓨터에서 변환한 DOCX를 이어서 편집합니다

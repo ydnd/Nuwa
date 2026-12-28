@@ -316,6 +316,9 @@
        </ComboBox>
        <CheckBox Name="Gpu" ToolTip="仅加速文字检测。不可用时自动回到 CPU。">GPU 加速（DirectML）</CheckBox>
        <CheckBox Name="Photo" ToolTip="只对 PDF 内的拍照页校正透视、弯曲和明暗。">PDF 拍照校正</CheckBox>
+       <CheckBox Name="ChartData" ToolTip="仅提取能核对的年度百分比。原稿预览不含附表，修改附表不会改变原图。">附加柱形图数据表</CheckBox>
+       <CheckBox Name="NativeChart" ToolTip="仅限已核对的年度百分比。在文末附加图表，使用编辑数据修改柱形，原图保持不变。">附加可编辑柱形图</CheckBox>
+       <CheckBox Name="InplaceCharts" ToolTip="高保真模式下尝试还原带完整数值标签的百分比柱图、折线图和组合图。数据无法核对时保留常规转换结果。">原位编辑图表（实验）</CheckBox>
        <StackPanel Name="ImageSettings" Visibility="Collapsed">
         <CheckBox Name="CorrectImages" IsChecked="True" ToolTip="截图或校正结果不理想时可取消勾选后重转。">自动校正 JPG 和 PNG 照片</CheckBox>
         <TextBlock Name="ImageHint" Style="{StaticResource hint}" Margin="0,7,0,0" TextWrapping="Wrap" LineHeight="18">每张图片生成一份 Word。转换截图时可关闭照片校正。</TextBlock>
@@ -340,6 +343,7 @@
      <ComboBoxItem>本地转换</ComboBoxItem><ComboBoxItem>独立精校 · LibreOffice</ComboBoxItem>
      <ComboBoxItem>快速精校 · Word</ComboBoxItem><ComboBoxItem>完整精校 · Word</ComboBoxItem>
      <ComboBoxItem>自动选择 · 优先 Word</ComboBoxItem>
+     <ComboBoxItem>交叉精校</ComboBoxItem>
     </ComboBox>
     <Border Height="22" Width="1" Background="#DADFEB" Margin="22,0,21,0"/>
     <TextBlock Style="{StaticResource hint}" VerticalAlignment="Center">保存到</TextBlock>

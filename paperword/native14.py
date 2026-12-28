@@ -6,6 +6,31 @@ import numpy as np
 import pypdfium2 as pdf
 from .model import Picture,Box
 
+def standard_marks(pg,chars):
+    """Use built-in Dingbats codes only on matching, unremapped Type 1 subsets."""
+    import re
+    from pdfminer.pdftypes import resolve1
+    from pdfminer.psparser import literal_name
+    marks={'(cid:51)':'✓','(cid:55)':'✗'}
+    if not any(c.get('text') in marks for c in chars):return chars
+    allowed=set()
+    try:
+        fonts=resolve1(pg.page_obj.resources.get('Font',{}))
+        for ref in fonts.values():
+            f=resolve1(ref)
+            if not isinstance(f,dict) or 'Encoding' in f or 'ToUnicode' in f:continue
+            if 'BaseFont' not in f or 'Subtype' not in f or literal_name(f['Subtype'])!='Type1':continue
+            name=literal_name(f['BaseFont'])
+            if not re.fullmatch(r'(?:[A-Z]{6}\+)?(?:Zapf)?Dingbats',name):continue
+            i=51-f.get('FirstChar',256)
+            widths=resolve1(f.get('Widths',[]))
+            if i>=0 and list(widths[i:i+5])==[755,846,762,761,571]:allowed.add(name)
+    except (TypeError,ValueError,AttributeError,KeyError):return chars
+    if not allowed:return chars
+    return [dict(c,text=marks[c['text']],fontname='Segoe UI Symbol')
+            if c.get('fontname') in allowed and c.get('text') in marks else c for c in chars]
+
+
 def tex_fonts(resources):
     """Only recover TeX roman fonts with an explicit one-byte, offset-only CMap."""
     from pdfminer.pdftypes import resolve1

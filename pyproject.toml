@@ -7,7 +7,7 @@ name = "paperword-local"
 license = "Apache-2.0"
 license-files = ["LICENSE", "THIRD_PARTY.md"]
 readme = "README.md"
-version = "1.0.1b1"
+version = "1.1.0b1"
 description = "Nuwa · Local PDF to editable Word conversion with regional OCR and layout diagnostics"
 requires-python = ">=3.10"
 dependencies = [

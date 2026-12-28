@@ -223,19 +223,50 @@ def propose(page,source,print_page,ref,got,overflow):
     return plan
 
 
+def chromatic_grid(page,angle=0):
+    """Bin saturated lines by coarse hue and location, discounting solid fills."""
+    bitmap=page.render(scale=min(1.,850/max(page.get_size())),rotation=angle,draw_annots=False)
+    try:
+        frame=bitmap.to_numpy()
+        if frame.ndim<3 or frame.shape[2]<3:return None
+        bgr=cv2.resize(frame[:,:,:3],(384,512),interpolation=cv2.INTER_AREA)
+    finally:bitmap.close()
+    h,s,v=cv2.split(cv2.cvtColor(bgr,cv2.COLOR_BGR2HSV))
+    active=((s>65)&(v>58)).astype(np.uint8)
+    if active.sum()<180:return None
+    hue=((h.astype(np.uint16)+10)//20)%9
+    fill=cv2.morphologyEx(active,cv2.MORPH_OPEN,np.ones((5,5),np.uint8))
+    weights=active.astype('float32')-.82*fill
+    return np.array([cv2.GaussianBlur(cv2.resize(weights*(hue==i),(12,16),
+                     interpolation=cv2.INTER_AREA),(3,3),.72) for i in range(9)])
+
+
+def chromatic_loss(source,target):
+    if source is None:return None
+    if target is None:return 1.
+    return round(1.-float(np.minimum(source,target*1.35).sum())/max(.00001,float(source.sum())),5)
+
+
 @dataclass
 class Quality:
     count: int
     error: float
     chars: Counter
     detail: float | None = None
+    colour_loss: float | None = None
 
     def summary(self):
-        return {"pages":self.count,"ink_error":self.error,"ink_144":self.detail,"characters":self.chars.total()}
+        return {"pages":self.count,"ink_error":self.error,"ink_144":self.detail,"characters":self.chars.total(),
+                "colour_loss":self.colour_loss}
+
+
+def colour_regression(old,new):
+    return (old.colour_loss is not None and
+            (new.colour_loss is None or new.colour_loss>old.colour_loss+.03))
 
 
 def better(base,variant):
-    if variant.count>base.count:
+    if variant.count>base.count or colour_regression(base,variant):
         return False
     # A spill sheet can contain one extra automatic page number, but no body
     # text may go missing. Digit-only differences are handled by stripping
@@ -304,7 +335,19 @@ def evaluate(source,pages,render,make_plan=False,reference=None):
                         if cur is not out:
                             cur.close()
                 detail=ink_error(large,image(out,scale=2.))
-                scores[page.number]=Quality(end-start,ink_error(a,b),chars,detail)
+                loss=None
+                if (page.pictures or page.labels or any(r.get('type') in ('source-panel','native-zones')
+                                                       for r in page.regions)):
+                    colour_key=('colour',key)
+                    if reference is not None and colour_key in reference:
+                        src_grid=reference[colour_key]
+                    else:
+                        src_grid=chromatic_grid(src,page.rotation)
+                        if reference is not None and (src_grid is None or reference['remaining']>=src_grid.nbytes):
+                            reference[colour_key]=src_grid
+                            if src_grid is not None:reference['remaining']-=src_grid.nbytes
+                    if src_grid is not None:loss=chromatic_loss(src_grid,chromatic_grid(out))
+                scores[page.number]=Quality(end-start,ink_error(a,b),chars,detail,loss)
                 if make_plan and page.mode!="image-only" and not any(g.continued for g in page.tables):
                     plan=propose(page,src,out,a,b,end-start>1)
                     if plan:
@@ -366,7 +409,7 @@ def failed_sections(base,scores,selected):
         if k in selected:
             if not better(b,s):
                 failed.append(k)
-        elif (s.chars!=b.chars or s.count!=b.count or s.error>b.error+.001
+        elif (s.chars!=b.chars or s.count!=b.count or s.error>b.error+.001 or colour_regression(b,s)
               or b.detail is not None and (s.detail is None or s.detail>b.detail+.001)):
             failed.append(k)
     return failed

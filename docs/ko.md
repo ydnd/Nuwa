@@ -8,19 +8,21 @@
 <p align="center"><a href="../README.md">简体中文</a> · <a href="en.md">English</a> · <a href="ja.md">日本語</a> · <a href="ru.md">Русский</a> · <b>한국어</b></p>
 
 <h3 align="center">
-  <a href="../../../releases/download/v1.0.1-beta/Nuwa-Setup-x64.exe">⬇ Windows용 다운로드 · x64</a>
+  <a href="../../../releases/download/v1.1.0-beta/Nuwa-Setup-x64.exe">⬇ Windows용 다운로드 · x64</a>
 </h3>
 <p align="center">
-  v1.0.1 beta · 539 MiB · 서명되지 않은 설치 파일입니다 · <a href="../../../releases/tag/v1.0.1-beta">릴리스 정보 및 SHA-256</a>
+  v1.1.0 beta · 서명되지 않은 설치 파일입니다 · <a href="../../../releases/tag/v1.1.0-beta">릴리스 정보 및 SHA-256</a>
 </p>
 
 ![원본, Word 결과 및 단가 편집 영역](assets/compare-ko.png)
+
+**v1.1.0 beta의 변경 사항**　여러 단으로 구성된 본문은 가능한 경우 문단으로 묶고, 열이 일정한 숫자 행은 편집 가능한 표로 복원합니다. 그림 설명이나 복잡한 머리글은 텍스트 상자로 남을 수 있습니다. 내용을 추가하면 페이지가 늘어날 수 있습니다.
 
 **표 이미지에서 편집 가능한 Word 표로**　[예제](../examples/sample.py)의 위쪽 표는 이미지입니다. 변환 후에는 셀별로 편집할 수 있습니다. 단가 `8000`을 선택하면 원본에서 해당 위치를 확인할 수 있습니다. 단가를 `8100`으로 바꾼다면 3대의 합계도 `24300`으로 수정하세요.
 
 ## Windows에 설치하기
 
-1. [`Nuwa-Setup-x64.exe`](../../../releases/download/v1.0.1-beta/Nuwa-Setup-x64.exe) 파일 하나만 다운로드하세요.
+1. [`Nuwa-Setup-x64.exe`](../../../releases/download/v1.1.0-beta/Nuwa-Setup-x64.exe) 파일 하나만 다운로드하세요.
 2. Windows 10 또는 11 x64, .NET Framework 4.8 이상, 여유 공간 1GB가 필요합니다. 디지털 서명 여부는 릴리스 설명에서 확인하세요. 배포처와 릴리스 설명에 적힌 SHA-256을 확인하세요.
 3. 설치 파일을 열고 바탕 화면 바로 가기를 만들지 선택한 후 설치하세요. 현재 사용자 계정에 5개 언어의 오프라인 OCR이 함께 설치됩니다. 명령줄이나 별도 Python 설치는 필요 없습니다.
 

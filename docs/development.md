@@ -20,15 +20,15 @@ powershell.exe -NoProfile -STA -File .\desktop\build.ps1 -Setup -Installer
 - 首次构建需联网。封装工具从 [NSIS 官方文件目录](https://sourceforge.net/projects/nsis/files/NSIS%203/3.13/) 下载 `nsis-3.13.zip` 并核对 SHA-256。手动准备时将该文件放在 `.lab\nsis-3.13.zip`。无需将编译器安装到系统中。
 - 同一工作区已经构建好桌面版且仅修改安装脚本时，可运行 `.\.venv\Scripts\python.exe -B -X utf8 -m desktop.make_setup`。它读取 PyInstaller 文件清单和已验证的模型，包含许可文本，按同一清单生成卸载步骤。修改程序或依赖后请执行完整构建。
 - 发布前在没有开发环境的测试账户检查安装、转换、升级和卸载。检查组件许可、模型分发条件及代码签名。若签名改变了 EXE，使用 `Get-FileHash -Algorithm SHA256 .\results\release\Nuwa-Setup-x64.exe` 重新计算发布校验值。
-- 发布修正版时，在 GitHub **Releases** 使用标签 `v1.0.1-beta`，标题「女娲 v1.0.1 beta」，勾选 **Set as a pre-release**。对应的 Python 包版本为 `1.0.1b1`，Windows 文件版本为 `1.0.1.1`。在附件区上传上述 EXE，说明支持系统、模型范围、签名情况和最终 SHA-256。源代码由 GitHub 另行提供。发布后从 **Assets** 下载并核对文件，勿把安装程序、缓存或模型提交到 Git。
+- 发布本版时，在 GitHub **Releases** 使用标签 `v1.1.0-beta`，标题「女娲 v1.1.0 beta」，勾选 **Set as a pre-release**。对应的 Python 包版本为 `1.1.0b1`，Windows 文件版本为 `1.1.0.1`。在附件区上传上述 EXE，说明支持系统、模型范围、签名情况和最终 SHA-256。源代码由 GitHub 另行提供。发布后从 **Assets** 下载并核对文件，勿把安装程序、缓存或模型提交到 Git。
 
-The command above produces one offline Windows x64 installer at `results\release\Nuwa-Setup-x64.exe`. It includes the three additional OCR models. Upload the EXE to the `v1.0.1-beta` GitHub pre-release and list the final SHA-256 in the release notes. The development folder below is not required by end users.
+The command above produces one offline Windows x64 installer at `results\release\Nuwa-Setup-x64.exe`. It includes the three additional OCR models. Upload the EXE to the `v1.1.0-beta` GitHub pre-release and list the final SHA-256 in the release notes. The development folder below is not required by end users.
 
 安装程序会核对实际 PDFium DLL 与 wheel，并将嵌套许可按原目录随附。准备阶段还会下载经 SHA-256 固定的 GEOS 3.14.1 对应源码，与 Shapely 2.2.0 的动态库一同分发。升级相关依赖时须同步核查版本、原文和源码。旧 GPU 版请先卸载再安装。
 
-## 修正版自动发布
+## 自动发布预览版
 
-仓库所有者推送到 `main` 且提交说明以 `Release v1.0.1-beta` 开头时，Nuwa checks 在常规检查通过后构建本版。普通分支提交及拉取请求不会发布。标签和 Release 由发布任务创建，已存在的发布不会被覆盖。
+仓库所有者推送到 `main` 且提交说明以 `Release v1.1.0-beta` 开头时，Nuwa checks 在常规检查通过后构建本版。普通分支提交及拉取请求不会发布。标签和 Release 由发布任务创建，已存在的发布不会被覆盖。
 
 - 构建阶段只读仓库。先核验五语 OCR、快速识别、版面与公式模型、GEOS 对应源码和 NSIS 的 SHA-256，再构建 CPU 安装包。安装完成后逐个对照上游 PDFium 许可及摘要，并检查政策文档、运行库和 GEOS 文件。
 - 在 GitHub 托管的独立 Windows 环境静默安装，使用安装后的本地引擎转换合成报价单，核对输出文件数量、表格尺寸和三个报价行的数值。

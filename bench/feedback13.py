@@ -5,7 +5,7 @@ import argparse,json,re
 
 DURATIONS=['unknown','zero','1-5','6-15','16-30','31+']
 FIELDS={'kind':['tender','contract','finance','paper','office','other'],
-        'version':['0.13.0','0.14.0','0.15.0','0.16.0','0.17.0','0.18.0','0.19.0b1','1.0.0','1.0.0b1','v1.0.0 beta','1.0.1b1','v1.0.1 beta'],'outcome':['ready','minor','major','failed'],
+        'version':['0.13.0','0.14.0','0.15.0','0.16.0','0.17.0','0.18.0','0.19.0b1','1.0.0','1.0.0b1','v1.0.0 beta','1.0.1b1','v1.0.1 beta','1.1.0b1','v1.1.0 beta'],'outcome':['ready','minor','major','failed'],
         'mode':['unknown','local','independent','efficient','calibrate'],
         'ocr':['unknown','auto','off','always','draft','smart'],'pages':['unknown','1-5','6-20','21-100','101+'],
         'before':DURATIONS,'after':DURATIONS}

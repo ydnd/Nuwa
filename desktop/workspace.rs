@@ -85,7 +85,7 @@ fn pages(input: &str) -> Option<String> {
 
 // Only validated page numbers and fixed option strings reach the worker.
 fn plan(opts: Options, range: &str) -> Option<String> {
-    let mode = ["local", "independent", "efficient", "calibrate", "auto"].get(opts.mode as usize)?;
+    let mode = ["local", "independent", "efficient", "calibrate", "auto", "cross"].get(opts.mode as usize)?;
     let ocr = ["auto", "off", "always", "draft", "smart"].get(opts.ocr as usize)?;
     let formula = ["", " --editable-math", " --formula-images"].get(opts.formula as usize)?;
     let range = pages(range)?;
@@ -160,6 +160,7 @@ mod tests {
     }
     #[test]
     fn valid_plans() {
+        assert_eq!(plan(Options { mode: 5, correct_images: 1, ..Options::default() }, "").unwrap(), "--mode cross --ocr auto");
         let opts = Options { mode: 3, ocr: 4, formula: 1, photo: 1, correct_images: 1 };
         assert_eq!(plan(opts, " 1， 3 - 05 ").unwrap(), "--mode calibrate --ocr smart --editable-math --pages 1,3-5 --photo");
         let opts = Options { mode: 4, ocr: 1, formula: 2, photo: 1, correct_images: 0 };

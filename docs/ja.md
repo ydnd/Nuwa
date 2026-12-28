@@ -8,19 +8,21 @@
 <p align="center"><a href="../README.md">简体中文</a> · <a href="en.md">English</a> · <b>日本語</b> · <a href="ru.md">Русский</a> · <a href="ko.md">한국어</a></p>
 
 <h3 align="center">
-  <a href="../../../releases/download/v1.0.1-beta/Nuwa-Setup-x64.exe">⬇ Windows 版をダウンロード · x64</a>
+  <a href="../../../releases/download/v1.1.0-beta/Nuwa-Setup-x64.exe">⬇ Windows 版をダウンロード · x64</a>
 </h3>
 <p align="center">
-  v1.0.1 beta · 539 MiB · インストーラーは未署名です · <a href="../../../releases/tag/v1.0.1-beta">リリース情報と SHA-256</a>
+  v1.1.0 beta · インストーラーは未署名です · <a href="../../../releases/tag/v1.1.0-beta">リリース情報と SHA-256</a>
 </p>
 
 ![原本とWordのプレビュー、単価の編集欄](assets/compare-ja.png)
+
+**v1.1.0 beta の変更点**　段組みの本文を可能な範囲で段落にまとめ、規則的に並ぶ数値を編集可能な表のセルに変換します。図の説明や複雑な見出しはテキストボックスに残る場合があります。追記するとページ数が増えることがあります。
 
 **画像の表を編集できる Word の表に**　[サンプル](../examples/sample.py)の上の表は、PDF に貼り付けた画像です。変換後はセルごとに編集できます。単価の `8000` を選ぶと、原本の該当箇所を確認できます。単価を `8100` に変更したら、3 台分の合計も `24300` に修正してください。
 
 ## Windows へのインストール
 
-1. [`Nuwa-Setup-x64.exe`](../../../releases/download/v1.0.1-beta/Nuwa-Setup-x64.exe) をダウンロードします。必要なファイルはこの 1 つだけです。
+1. [`Nuwa-Setup-x64.exe`](../../../releases/download/v1.1.0-beta/Nuwa-Setup-x64.exe) をダウンロードします。必要なファイルはこの 1 つだけです。
 2. Windows 10 / 11 x64、.NET Framework 4.8 以降、1 GB 以上の空き容量が必要です。署名の有無はリリースノートに記載されます。配布元とリリースノートの SHA-256 を確認してください。
 3. EXE を開き、デスクトップにショートカットを作成するか選んでインストールします。現在のユーザー用に 5 言語のオフライン OCR もインストールされます。コマンド操作や Python の準備は不要です。
 

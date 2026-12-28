@@ -1,6 +1,6 @@
 # Privacy policy · 隐私说明
 
-**Nuwa (女娲) · Windows x64 · v1.0.1 beta · 2026-12-26**
+**Nuwa (女娲) · Windows x64 · v1.1.0 beta · 2026-12-28**
 
 ## 文件在本机怎样处理
 

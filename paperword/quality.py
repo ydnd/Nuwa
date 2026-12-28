@@ -8,7 +8,7 @@ RISK = {
                     'overlap-price','decimal-confirmed'}),
     'table': (21, {'fixed-row-risk','cross-cell-review','cross-cell-split','cell-end-review',
                   'cell-disagreement','numeric-cell-review','cell-recovered','cell-end-recovered'}),
-    'missing': (30, {'source-content-review','recognized-content-review','unread-line','heading-review','print-content-review'}),
+    'missing': (30, {'source-content-review','recognized-content-review','unread-line','heading-review','print-content-review','graphics-review'}),
     'overlap': (21, {'blank-glyphs','overlapping-glyphs'}),
     'overflow': (22, {'isolated-folio'}),
     'formula': (12, {'formula-verify','formula-uncertain'}),
@@ -39,6 +39,30 @@ def script_reviews(page):
             page.review.append(dict(reason=reason,bbox=list(t.box),text=t.text[:120],
                                     confidence=round(t.confidence,3)))
             existing.add(tuple(t.box))
+
+
+def graphics_review(data):
+    """Warn only on the final print of a single physical page, once per source."""
+    pages={p['page']:p for p in data['pages']}
+    for measurement in data.get('calibration',{}).get('measurements',[]):
+        pg=pages.get(measurement.get('page'))
+        if not pg or pg.get('continuation') or pg.get('mode')=='image-only':continue
+        if any(r.get('reason')=='graphics-review' for r in pg.get('review',())):continue
+        failures=[]
+        repeated=[]
+        graphic=any(r.get('type') in ('source-panel','editable-cluster','graphic','plot-layer','plot-review')
+                    for r in pg.get('regions',()))
+        for key in ('after','secondary_after'):
+            side=measurement.get(key) or {}
+            loss=side.get('colour_loss')
+            if (side.get('pages')!=1 or type(loss) not in (int,float)
+                    or not 0<=loss<=1.00001):continue
+            if loss>=.68:failures.append(key)
+            if graphic and loss>=.45:repeated.append(key)
+        if len(repeated)==2:failures=repeated
+        if not failures:continue
+        pg.setdefault('review',[]).append(dict(reason='graphics-review',viewers=failures,
+                    text='成稿彩色区域与原稿差异较大，请核对图线、图例与标注。'))
 
 
 def assess(data):
@@ -95,6 +119,9 @@ def assess(data):
                 mapped[j+1]=ids[j-a] if b-a==len(ids) else ids[0]
     if not mapped:
         for i in estimated:rows[i]['overflow']+=1
+    for number in calibration.get('disagreement',()):
+        if number in positions:
+            rows[positions[number]]['overflow']=max(1,rows[positions[number]]['overflow'])
     general=Counter()
     if printed and not mapped and printed.get('pages')!=len(pages):
         general['overflow']+=1
@@ -129,6 +156,8 @@ def assess(data):
     if rows:
         worst=min(scores)
         total=max(0,round(.65*mean(scores)+.35*worst)-(100-score(general)))
-    return dict(score=total,flagged=flagged,globalIssues=dict(general),
+    # A relative score alone cannot approve a document with local evidence of loss.
+    scope='document' if general else 'pages' if flagged else 'spot'
+    return dict(score=total,reviewScope=scope,flagged=flagged,globalIssues=dict(general),
                 printed=bool(printed),checkedScans=len(audit.get('recognized_pages',[])),
                 noText=len(audit.get('no_text_layer',[])),total=len(rows))

@@ -60,6 +60,9 @@ class Token:
     inline_math: bytes | None = None
     rotated: bool = False
     leader: bool = False
+    measured_advance: float | None = None
+    italic: bool = False
+    rise: int = 0  # half points above the common text baseline
 
 
 @dataclass
@@ -69,6 +72,10 @@ class Line:
     equation: bytes | None = None
     label: str = ''
     label_right: float | None = None
+    rtl: bool = False
+    outline_level: int | None = None
+    section_gap: int | None = None
+    axis_rotation: int = 0
 
     @property
     def size(self):
@@ -90,6 +97,8 @@ class Cell:
     pictures: list[Picture] = field(default_factory=list)
     borders: dict | None = None
     nested: Grid | None = None
+    tabbed: bool = False
+    painted_edges: bool = False
 
     @property
     def text(self):
@@ -160,6 +169,7 @@ class Page:
     stroke_candidates: list[Token] = field(default_factory=list,repr=False)
     try_cell_positions: bool = False
     labels: list[Line] = field(default_factory=list)
+    equation_columns: list[list[Line]] | None = None
 
     def report(self):
         return dict(page=self.number, width_pt=self.width, height_pt=self.height,

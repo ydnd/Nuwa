@@ -5,7 +5,7 @@ from .model import Box,Picture,Line
 from .poster import runs
 
 
-def draw(page,box,labels,raster,render,encode,dpi,kind,pieces=0):
+def draw(page,box,labels,raster,render,encode,dpi,kind,pieces=0,*,strict=False):
     import numpy as np
     crop=render(raster,dpi,clip=box)
     if not crop.size:return False
@@ -23,7 +23,7 @@ def draw(page,box,labels,raster,render,encode,dpi,kind,pieces=0):
     sx,sy=w/box.w,h/box.h
     added=[]
     if 0<len(groups)<=185:
-        background=render(raster,dpi,hide_text=True,clip=box)
+        background=render(raster,dpi,hide_text=True,clip=box,**({'strict_hide':True} if strict else {}))
         if background.shape==crop.shape:
             changed=np.any(background!=crop,axis=2)
             # Remove glyph pixels only if the corresponding Word text will be emitted.
@@ -90,7 +90,7 @@ def below_caption(page):
             return layout
 
 
-def write(anchor,page):
+def write(anchor,page,*,tabs=None):
     """VML text boxes are page-anchored. Their paragraphs do not participate in body flow."""
     from lxml import etree as et
     from docx.shared import Pt
@@ -98,21 +98,61 @@ def write(anchor,page):
     from docx.oxml import OxmlElement
     from .writer import write_line
     ns='urn:schemas-microsoft-com:vml'
+    slide=any(r.get('route')=='chart-slide' for r in page.regions)
+    spread=any(r.get('route')=='reading-spread' for r in page.regions)
     for i,line in enumerate(page.labels):
         b,s=line.box,line.size
+        row=tabs.get(id(line)) if tabs else None
+        if row:b=b.union(row[-1].box)
         width=max(4,min(page.width-b.left,b.w+s*1.1+1))
+        if slide and b.w>8*s and s>=12:
+            # Avoid a second line over the subtitle if Writer substitutes a
+            # wider display face. Never cross the next label's origin.
+            edge=min((l.box.left for l in page.labels if l.box.left>b.right
+                      and l.box.top<b.bottom and b.top<l.box.bottom),default=page.width)
+            width=max(width,min(edge-b.left-1,b.w*1.24))
+        from .chartfit import extra
+        room=extra(page,line,width)
         height=max(b.h+3,s*1.65)
+        if line.rtl:
+            width=min(b.right,b.w*1.07+s)
+            b=b._replace(left=b.right-width)
         style=(f'position:absolute;margin-left:{b.left:.2f}pt;margin-top:{max(0,b.top-.115*s):.2f}pt;'
-               f'width:{width:.2f}pt;height:{height:.2f}pt;z-index:{2000+i};'
+               f'width:{width+room:.2f}pt;height:{height:.2f}pt;z-index:{2000+i};'
                'mso-position-horizontal-relative:page;mso-position-vertical-relative:page;mso-wrap-style:none')
+        if line.axis_rotation:
+            width=s*1.6
+            height=b.h+s*1.7
+            style=(f'position:absolute;margin-left:{b.x-width/2:.2f}pt;margin-top:{b.y-height/2:.2f}pt;'
+                   f'width:{width:.2f}pt;height:{height:.2f}pt;z-index:{2000+i};'
+                   'mso-position-horizontal-relative:page;mso-position-vertical-relative:page;mso-wrap-style:none')
         pict=OxmlElement('w:pict')
         shape=et.SubElement(pict,'{'+ns+'}rect',nsmap={'v':ns},id=f'Figure_{page.number}_{i}',style=style,filled='f',stroked='f')
         tb=et.SubElement(shape,'{'+ns+'}textbox',inset='0,0,0,0',style='mso-fit-shape-to-text:f')
+        if line.axis_rotation:
+            direction='bottom-to-top' if line.axis_rotation<0 else 'top-to-bottom'
+            tb.set('style',f'mso-fit-shape-to-text:f;layout-flow:vertical;mso-layout-flow-alt:{direction}')
         body=OxmlElement('w:txbxContent')
         tb.append(body)
         p=OxmlElement('w:p')
         body.append(p)
         para=Paragraph(p,anchor._parent)
         para.paragraph_format.line_spacing=Pt(s*1.16)
-        write_line(para,line,width,True,stretch=.98)
+        if row:
+            for j,part in enumerate(row):
+                if j:
+                    para.paragraph_format.tab_stops.add_tab_stop(Pt(part.box.left-b.left))
+                    para.add_run().add_tab()
+                write_line(para,part,part.box.w+s,True,stretch=.98)
+        elif line.axis_rotation:
+            from .writer import styled
+            from docx.enum.text import WD_ALIGN_PARAGRAPH
+            para.alignment=WD_ALIGN_PARAGRAPH.CENTER
+            styled(para.add_run(line.text),line.tokens[0],s)
+        elif line.rtl:
+            from .arabic_tex import write as rtl_text
+            rtl_text(para,line)
+        else:
+            title=spread and s>=20 and len(line.text)>=8
+            write_line(para,line,width,True,shrink=.94 if title else 1.,stretch=.96 if title else .98)
         anchor.add_run()._r.append(pict)

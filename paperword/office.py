@@ -52,15 +52,18 @@ def executable():
 
 
 def marked_doc(doc,path,expected):
+    """Place collapsed section markers before text, even for a long first paragraph."""
     markers=[]
     try:
+        n=0
         for n,section in enumerate(groups(doc),1):
             anchor=next(e for node in section for e in node.iter(qn('w:p')))
             start=tag('bookmarkStart',id=n)
             start.set(qn('w:name'),f'pwsec{n}')
             end=tag('bookmarkEnd',id=n)
-            for item in (start,end):
-                anchor.append(item)
+            pos=1 if len(anchor) and anchor[0].tag==qn('w:pPr') else 0
+            for index,item in enumerate((start,end),pos):
+                anchor.insert(index,item)
                 markers.append(item)
         if n!=expected:
             raise ValueError('临时校样的分节数异常')

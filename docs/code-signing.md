@@ -1,8 +1,8 @@
 # Code signing policy
 
-**Nuwa (女娲) · Windows x64 · 2026-12-26**
+**Nuwa (女娲) · Windows x64 · 2026-12-28**
 
-**Current status.** The Windows installer for `v1.0.1-beta` is unsigned. Nuwa is preparing an application for free signing through SignPath Foundation. No Foundation approval, certificate or signed release is claimed. GitHub’s Verified badge authenticates the source commit. It does not authenticate the installer.
+**Current status.** The Windows installer for `v1.1.0-beta` is unsigned. Nuwa is preparing an application for free signing through SignPath Foundation. No Foundation approval, certificate or signed release is claimed. GitHub’s Verified badge authenticates the source commit. It does not authenticate the installer.
 
 [Privacy policy](privacy.md) · [Release information](release.md) · [Third-party components](../THIRD_PARTY.md)
 
@@ -42,7 +42,7 @@ These are release requirements for future signed builds. The beta workflow tests
 
 ## 中文说明
 
-女娲 `v1.0.1-beta` 安装程序尚未进行 Windows 代码签名，项目正在准备 SignPath Foundation 申请。GitHub 提交签名、下载文件的 SHA-256 和 Windows 发布者签名各自核验不同的内容。
+女娲 `v1.1.0-beta` 安装程序尚未进行 Windows 代码签名，项目正在准备 SignPath Foundation 申请。GitHub 提交签名、下载文件的 SHA-256 和 Windows 发布者签名各自核验不同的内容。
 
 目前由 GitHub 仓库所有者负责合入代码、审核外部贡献和人工审批签名申请。启用签名前，所有参与者须在代码托管平台和签名平台启用多因素认证。每次申请都要核对来源、文件清单、产品名和版本，第三方组件不使用项目证书代签。
 

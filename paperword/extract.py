@@ -35,7 +35,7 @@ def encode(img):
     return data.tobytes()
 
 
-def render(p,dpi,hide_text=False,clip=None):
+def render(p,dpi,hide_text=False,clip=None,*,strict_hide=False,keep_text=None):
     scale=min(dpi/72,math.sqrt(24000000/(p.get_width()*p.get_height())),8000/max(p.get_size()))
     crop=(0,0,0,0)
     if clip is not None:
@@ -52,8 +52,19 @@ def render(p,dpi,hide_text=False,clip=None):
     try:
         if hide_text:
             for obj in p.get_objects(filter=[pdf.raw.FPDF_PAGEOBJ_TEXT]):
+                if keep_text is not None and keep_text(obj):
+                    continue
+                if strict_hide:
+                    from ctypes import byref, c_int
+                    active = c_int()
+                    if not pdf.raw.FPDFPageObj_GetIsActive(obj, byref(active)):
+                        raise RuntimeError("Cannot verify PDF text state")
+                    if not active.value:
+                        continue
                 if pdf.raw.FPDFPageObj_SetIsActive(obj,False):
                     hidden.append(obj)
+                elif strict_hide:
+                    raise RuntimeError("Cannot separate PDF text from the background")
         # The signature layer is rendered separately, after OCR and scan reuse.
         bm=p.render(scale=scale,draw_annots=False,may_draw_forms=False,crop=crop)
         try:
@@ -146,6 +157,84 @@ def scanned_graphics(img, region, tokens, grids, protected, *, tilted=False, rec
         red[y:b,x:r]=False
         rest[y:b,x:r]=False
     return list(islands(red,"red-ink"))+list(islands(rest,"detail"))
+
+
+def captioned_inset(page,box,tokens):
+    """A digital caption and flowing text beside a figure rule out a full text scan."""
+    if not (.28*page.width<box.w<.85*page.width and .20*page.height<box.h<.72*page.height):
+        return False
+    side=sum(t.text.strip()!='' and box.top<t.box.y<box.bottom and
+             (t.box.right<box.left-2 or t.box.left>box.right+2) for t in tokens)
+    if side<80 and not (box.w>=.65*page.width and abs(box.x-.5*page.width)<.06*page.width and
+                        box.h>=.30*page.height and len(tokens)>300):return False
+    below=sorted([t for t in tokens if box.left-6<t.box.x<box.right+6 and
+                  box.bottom-2<t.box.top<box.bottom+24 and t.text.strip()],
+                 key=lambda t:(round(t.box.top/4),t.box.left))
+    caption=''.join(t.text for t in below).replace('\u00a0','').replace(' ','')
+    return bool(re.match(r'(?i)^(?:fig(?:ure)?\.?|图|図)\d+[.:：\-]',caption))
+
+
+def control_pairs(chars):
+    """Ignore paired, zero-advance PDF record separators, never visible glyphs."""
+    skip=set()
+    for i,c in enumerate(chars):
+        if c.get('text') not in ('\n','\r') or i+1==len(chars):continue
+        z=chars[i+1]
+        if (z.get('text')=='\ufffd' and c.get('fontname')==z.get('fontname')
+                and c.get('upright',True) and z.get('upright',True)
+                and abs(c['x1']-c['x0'])<.001 and abs(z['x1']-z['x0'])<.001
+                and abs(c['x0']-z['x0'])<.001 and abs(c['top']-z['top'])<.001):
+            skip.update((i,i+1))
+    return [c for i,c in enumerate(chars) if i not in skip] if skip else chars
+
+
+def compact_tiles(page,images,layer):
+    """Combine a tiled border on an existing background, never a set of photos."""
+    if page.rotation or len(images)<65 or layer.ndim!=3 or layer.shape[2]!=3:return
+    # Empty clipped tiles and white footer backgrounds may have been skipped.
+    allowed=set(images)
+    selected=[]
+    for p in reversed(page.pictures):
+        if p.kind!='image' or p.box not in allowed:break
+        selected.append(p.box)
+    images=list(reversed(selected))
+    if len(images)<65:return
+    base,*parts=images
+    if base.w*base.h<.22*page.width*page.height:return
+    if any(max(t.w,t.h)>7 or min(t.w,t.h)<1 or abs(t.w-parts[0].w)>.25
+           or abs(t.h-parts[0].h)>.25 or not base.contains(t.x,t.y,16)
+           or base.contains(t.x,t.y,-8) for t in parts):return
+    pics=page.pictures[-len(images):]
+    if len(pics)!=len(images) or any(p.kind!='image' or p.box!=t for p,t in zip(pics,images)):return
+    records=page.regions[-len(images):]
+    if len(records)!=len(images) or any(r['type']!='image' for r in records):return
+    whole=base
+    for b in parts:whole=whole.union(b)
+    if whole.w*whole.h>1.14*base.w*base.h:return
+    sy,sx=layer.shape[0]/page.height,layer.shape[1]/page.width
+    x,y=round(whole.left*sx),round(whole.top*sy)
+    region=crop_image(layer,whole,page)
+    if not region.size or region.size>36000000:return
+    # Preserve exact pixel support. Leave the uncovered corners transparent.
+    mask=np.zeros(region.shape[:2],np.uint8)
+    for b in images:
+        mask[round(b.top*sy)-y:round(b.bottom*sy)-y,
+             round(b.left*sx)-x:round(b.right*sx)-x]=255
+    if np.count_nonzero(mask)<.90*mask.size:return
+    # Writer can spend more time exporting a large transparent bitmap
+    # than all its original tiles. Omit alpha only on verified white paper.
+    if (np.all(region[mask==0]==255)
+            and not any(whole.overlap(p.box)>0 for p in page.pictures[:-len(images)])
+            and not any(whole.overlap(g.box)>0 for g in page.tables)):
+        data=encode(region)
+    else:
+        rgba=cv2.cvtColor(region,cv2.COLOR_BGR2BGRA)
+        rgba[mask==0]=0
+        data=encode(rgba)
+    if len(data)>sum(len(pic.data) for pic in pics)*1.2:return
+    page.pictures[-len(images):]=[Picture(whole,data)]
+    page.regions[-len(images):]=[dict(type="image",bbox=list(whole),tiles=len(images),
+                                         native_chars=records[0]['native_chars'])]
 
 
 def crop_image(img,region,pg):
@@ -435,9 +524,24 @@ def parse_page(pg, raster, number, ocr, options, fast_chars=None):
     from .native14 import baseline_chars,watermark,tex_recover,space_latin
     chars=pg.chars if fast_chars is None else fast_chars
     if fast_chars is None:
+        if not pg.rotation:chars=control_pairs(chars)
         chars=tex_recover(pg,chars,page)
+        from .native14 import standard_marks
+        chars=standard_marks(pg,chars)
     if fast_chars is None and not pg.rotation and not dx and not dy and options.ocr!='always':
         chars=watermark(raster,chars,page,render,encode)
+    faithful_native=(fast_chars is None and not pg.rotation and not dx and not dy
+                     and options.ocr!='always' and getattr(options,'goal','faithful')=='faithful'
+                     and not options.editable_math and not options.formula_images)
+    if faithful_native and len(chars)>=150:
+        from .layout_recovery import align_marks
+        chars,realigned=align_marks(chars)
+        from .local_details import displaced_numbers
+        chars,corrected=displaced_numbers(chars,raster)
+        if corrected:
+            page.regions.append(dict(type='verified-numbers',count=corrected))
+        if realigned:
+            page.regions.append(dict(type='baseline-marks',count=realigned))
     for ch in unique_chars(baseline_chars(chars)):
         b=box(ch)
         if not bounds.contains(b.x,b.y) or not ch.get("text") or ch["size"]<.1:
@@ -702,7 +806,8 @@ def parse_page(pg, raster, number, ocr, options, fast_chars=None):
                     lum=cv2.cvtColor(img,cv2.COLOR_BGR2GRAY)
                     if np.mean(lum>222)>.52 and text_likely(lum):
                         from .vision16 import graphic
-                        reason=graphic(img)
+                        reason=('captioned-inset' if options.goal=='faithful' and
+                                captioned_inset(page,b,tokens) else graphic(img))
                         if reason:
                             page.regions.append(dict(type='graphic',kind=reason,bbox=list(b)))
                         elif recognize(img,b,False):
@@ -711,6 +816,9 @@ def parse_page(pg, raster, number, ocr, options, fast_chars=None):
                     page.warnings.append("大幅插图嵌在原生表格中，内部内容按图片保留")
                 page.pictures.append(Picture(b,encode(img)))
                 page.regions.append(dict(type="image",bbox=list(b),native_chars=inside))
+            if (len(images)>=65 and not oversized and options.images=='auto' and
+                    options.goal=='faithful' and not hidden and not pg.rotation):
+                compact_tiles(page,images,layer)
         if not tokens and not page.tables and not page.pictures and (pg.curves or pg.lines or pg.rects):
             source=render(raster,options.dpi)
             page.mode="drawing"
@@ -751,6 +859,11 @@ def parse_page(pg, raster, number, ocr, options, fast_chars=None):
                 page.footer=page.lines.pop()
         if not page.footer and last.box.top>page.height*.949 and last.box.w<page.width*.42:
             page.footer=page.lines.pop()
+    if (fast_chars is None and getattr(options,'goal','faithful')=='faithful'
+            and not scan and not hidden and not bad
+            and not options.editable_math and not options.formula_images):
+        from .vector_background import restore as restore_background
+        restore_background(pg,raster,page,options.dpi,render,encode)
     for line in page.lines:
         for token in line.tokens:
             if (token.color.upper() in ('FFFFFF','FEFEFE','FDFDFD') and not token.highlight and
@@ -770,6 +883,10 @@ def parse_page(pg, raster, number, ocr, options, fast_chars=None):
         page.regions=[r for r in page.regions if r.get('type')!='image']
         page.warnings.append('背景图与插画已合并保留，正文仍可编辑。')
     layout=None if poster else detect(page)
+    if (not layout and not poster and not hidden and not scan and fast_chars is None
+            and getattr(options,'editable_math',False) and options.goal=='faithful'):
+        from .math_bands import lower_columns
+        layout=lower_columns(page)
     regions=[]
     vision=getattr(options,'vision',None)
     if (page.mode=='scan' and visual_source is not None and not page.tables and not page.rotation and
@@ -798,17 +915,34 @@ def parse_page(pg, raster, number, ocr, options, fast_chars=None):
         layout=below_caption(page)
     if any(r['type']=='vector-column' for r in page.regions):
         layout=dict(type='reading-columns',first=0,end=len(page.lines),cuts=[page.width/2],columns=2,art=True)
+    stacked=False
+    if (not layout and getattr(options,'editable_math',False) and not poster and not scan
+            and not hidden and options.images=='auto'):
+        from .stacked_math import hybrid
+        stacked=hybrid(page,pg,raster,chars,options.dpi,render,encode)
     if layout:
         page.regions.append(layout)
+        if (getattr(options,'editable_math',False) and not scan and not hidden and not poster
+                and getattr(options,'goal','faithful')=='faithful' and fast_chars is None):
+            from .math_columns import detect as detect_math_columns
+            detect_math_columns(page,pg,layout)
     elif getattr(options,'editable_math',False) and page.mode=='scan' and not poster and options.ocr!='off':
         from .scanmath16 import restore_scan
         restore_scan(page,visual_source if visual_source is not None else source,regions)
         if regions:
             from .scanlayout import protect_displays
             protect_displays(page,visual_source,regions)
-    elif getattr(options,'editable_math',False) and not poster:
+    elif getattr(options,'editable_math',False) and not poster and not stacked:
         from .math15 import discover,inline
+        from .tex_display import recover as recover_displays
+        displays=recover_displays(page,pg)
         discover(page,pg)
+        if displays:
+            page.lines=sorted(page.lines+displays,key=lambda l:l.box.top)
+            page.warnings.append(f'已恢复 {len(displays)} 个 TeX 公式，请核对上下标和算子。')
+        if not hidden and not scan and fast_chars is None and options.goal=='faithful':
+            from .math_columns import wide
+            wide(page,pg)
         if any(r.get('type')=='editable-math' for r in page.regions):
             from .formula import restore
             restore(page,raster,render,encode)
@@ -820,12 +954,154 @@ def parse_page(pg, raster, number, ocr, options, fast_chars=None):
             or (page.mode in ('text','mixed') and len(meaningful)>140 and
                 sum(t.text.isascii() and t.text.isalpha() for t in meaningful)>.55*len(meaningful))):
         space_latin(page)
+    arabic_edit=(bad and getattr(options,'goal','faithful')=='editable'
+                 and any(t.font=='xnsh14' for t in tokens))
+    if (fast_chars is None and not scan and not hidden and not poster
+            and (getattr(options,'goal','faithful')=='faithful' or arabic_edit)
+            and not options.editable_math and not options.formula_images
+            and options.images=='auto' and (page.tables or bad or layout or
+                (len(pg.curves)>=12 and len(pg.lines)>=12))):
+        from .native_zones import recover
+        recover(pg,raster,page,tokens,options.dpi,render,encode,arabic_edit=arabic_edit)
+    if (faithful_native and not scan and not hidden and not poster and not page.fields
+            and (layout or page.tables) and not any(r['type']=='native-zones' for r in page.regions)):
+        if not layout and page.tables and options.images=='auto':
+            from .open_edges import extend
+            extend(page,pg)
+        from .layout_recovery import recover_column_words,reserve_side
+        if layout:
+            recover_column_words(page,layout,raster,pg)
+        elif page.tables:
+            reserve_side(page)
+    if (faithful_native and not hidden and not scan and not poster and not layout
+            and options.images=='auto' and pg.cropbox==pg.mediabox):
+        from .local_details import restore as restore_details
+        restore_details(pg,raster,page,chars,options.dpi,render,encode)
+    fit={}
+    if faithful_native and not hidden and not scan and not poster and not layout and options.images=='auto':
+        from .pagefit import plan,place
+        fit=plan(page,pg)
+        if fit.get('route')=='band':
+            place(page,fit)
+        elif fit.get('route')=='notes':
+            page.regions.append(dict(type='section-fit',route='notes'))
+    if (fast_chars is None and (page.tables or page.pictures) and not scan and not hidden
+            and not poster and options.images=='auto' and getattr(options,'goal','faithful')=='faithful'
+            and not options.editable_math and not options.formula_images):
+        from .series_panels import restore as recover_panels
+        recover_panels(pg,raster,page,tokens,options.dpi,render,encode,axis=fit.get('route')=='axis')
+    if (faithful_native and not hidden and not scan and not poster and not layout
+            and options.images=='auto' and not page.labels and pg.cropbox==pg.mediabox):
+        from .chart_pages import recover as recover_charts
+        recover_charts(pg,raster,page,tokens,options.dpi,render,encode)
+        if not page.labels and page.width<=page.height:
+            from .portrait_charts import recover as recover_portrait
+            recover_portrait(page,pg,raster,tokens,options.dpi,render,encode)
+    if (fast_chars is None and not scan and not hidden and not poster and not page.labels
+            and options.images=='auto' and not options.editable_math and not options.formula_images
+            and getattr(options,'goal','faithful')=='faithful' and pg.cropbox==pg.mediabox
+            and (pg.rotation==90 or len(pg.images)>=24 or len(pg.lines)>=12)):
+        from .chart_rescue import recover as restore_series
+        restore_series(pg,raster,page,tokens,options.dpi,render,encode)
+    if (faithful_native and not scan and not poster and options.images=='auto'
+            and len(page.tables)>=12 and len(pg.images)>=80 and pg.cropbox==pg.mediabox):
+        from .section_guard import rebuild_bands
+        rebuild_bands(pg,raster,page,tokens,options.dpi,render,encode)
+    if not scan and not hidden and not poster and not pg.rotation:
+        if (fast_chars is None and not dx and 0<abs(dy)<12 and pg.cropbox==pg.mediabox
+                and options.images=='auto' and options.ocr!='always' and not options.editable_math
+                and not options.formula_images and options.goal=='faithful' and page.tables):
+            from .page_pressure import recover as crop_repair
+            crop_repair(page,pg,raster,tokens,options.dpi,render,encode)
+        if faithful_native and options.images=='auto' and pg.cropbox==pg.mediabox:
+            from .section_guard import recover as parallel_layout
+            from .page_pressure import recover as pressure_repair
+            from .vector_gaps import recover as restore_paths
+            restore_paths(page,pg,raster,tokens,options.dpi,render,encode)
+            pressure_repair(page,pg,raster,tokens,options.dpi,render,encode)
+            if page.width>page.height and page.tables:
+                from .chart_data import protect_chart
+                protect_chart(pg,raster,page,tokens,options.dpi,render,encode)
+            parallel_layout(page,pg,raster,tokens,options.dpi,render,encode)
+        if faithful_native and options.images=='auto' and not page.labels and pg.cropbox==pg.mediabox:
+            from .partition import row_tracks,recover as split_flow
+            row_tracks(page)
+            split_flow(page,pg,raster,tokens,options.dpi,render,encode)
+        from .native_faces import restore as restore_faces
+        restore_faces(page,raster,chars,dx,dy)
+    if faithful_native and not scan and not hidden and not poster and options.images=='auto':
+        from .evidence_layout import fixed_pitch,restore as restore_evidence
+        fixed_pitch(page)
+        if pg.cropbox==pg.mediabox and not page.labels:
+            restore_evidence(pg,raster,page,tokens,options.dpi,render,encode)
+    if (faithful_native and not scan and not hidden and not poster and options.images=='auto'
+            and pg.cropbox==pg.mediabox and (page.tables or pg.lines or page.labels)):
+        from .fine_rules import recover as recover_rules
+        recover_rules(pg,raster,page,render,encode,options.dpi)
+    if (scan and not poster and options.images=='auto' and getattr(options,'goal','faithful')=='faithful'
+            and not options.editable_math and not options.formula_images):
+        from .page_pressure import scan_rails
+        scan_rails(page)
+    if (faithful_native and not hidden and not scan and not poster and options.images=='auto'
+            and pg.cropbox==pg.mediabox and page.tables):
+        from .long_layout import recover as restore_long
+        restore_long(page,pg,raster,tokens,options.dpi,render,encode)
+    if faithful_native and not scan and not hidden and not poster and options.images=='auto' and not page.tables:
+        from .long_layout import reference_rows
+        reference_rows(page)
     if any(r.get('reason')=='overlap-price' for r in page.review):
         page.warnings.append("金额与相邻标签重叠，已按原文书写顺序分开，请核对金额。")
     if any(r.get('reason')!='overlap-price' for r in page.review):
         page.warnings.append("请核对 OCR 数字、低置信文字或签章区域，可用 --report 查看位置")
+    if (getattr(options,'inplace_charts',False) and faithful_native and not scan and not hidden
+            and not poster and options.images=='auto'):
+        from .cluster_chart import prepare
+        from .chart_series import restore as restore_chart_series
+        prepare(pg,page,encode)
+        if not any(r['type']=='editable-cluster'for r in page.regions):
+            restore_chart_series(pg,raster,page,tokens,options.dpi,render,encode)
+    if (getattr(options,'chart_data',False) or getattr(options,'native_chart',False)) and not scan and not hidden and fast_chars is None:
+        from .chart_data import collect
+        collect(pg,page,native=getattr(options,'native_chart',False))
+    if (fast_chars is None and not scan and not hidden and not poster and page.tables
+            and options.images=='auto' and pg.cropbox==pg.mediabox and options.goal=='faithful'
+            and not options.editable_math and not options.formula_images):
+        from .plot_guard import recover as protect_plots
+        protect_plots(page,pg,raster,tokens,options.dpi,render,encode)
+    if (faithful_native and not scan and not hidden and not poster and not page.labels
+            and options.images=='auto' and pg.cropbox==pg.mediabox and len(pg.rects)>=2):
+        from .vector_gaps import ribbon
+        ribbon(page,pg,raster,tokens,options.dpi,render,encode)
+    if (faithful_native and not hidden and not poster and options.images=='auto' and pg.cropbox==pg.mediabox):
+        from . import spread_layout
+        if not scan:
+            spread_layout.restore(page,pg,raster,tokens,options.dpi,render,encode)
+        elif page.mode=='scan' and not getattr(options,'photo',False):
+            spread_layout.outlined_back(page,pg,original,bounds,encode)
+    if faithful_native and not scan and not hidden and not poster:
+        from .flow_spacing import restore
+        restore(page)
     if getattr(ocr,'hits',0)>previous_hits:
         page.regions.append(dict(type='ocr-reuse',hits=ocr.hits-previous_hits))
+    if (scan and number==1 and page.mode=='scan' and options.goal=='faithful' and
+            options.images=='auto' and options.ocr=='auto' and not page.tables and not page.labels
+            and not page.rotation and not page.fields and not getattr(options,'photo',False)
+            and not options.editable_math and not options.formula_images and not pg.chars
+            and len(pg.images)==1 and coverage>.97 and 2<=len(page.lines)<=9
+            and sum(len(l.text) for l in page.lines)<260 and
+            sum(len(l.text) for l in page.lines if l.box.bottom>.26*page.height)<20 and
+            sum(p.kind=='red-ink' for p in page.pictures)>=7):
+        # Scattered red components on a continuous color photograph are not
+        # independent seals. Do not discard the photograph beneath them.
+        thumbnail=cv2.resize(original,(144,180),interpolation=cv2.INTER_AREA)[45:]
+        if (np.mean(np.ptp(thumbnail,axis=2)>24)>.50 and
+                np.mean(np.min(thumbnail,axis=2)>227)<.07 and
+                np.mean(thumbnail.mean(axis=2)<190)>.75):
+            page.lines=[]
+            page.pictures=[Picture(bounds,encode(original),'photo-cover')]
+            page.mode='image-only'
+            page.regions.append(dict(type='photo-cover',bbox=list(bounds)))
+            page.warnings.append("首页为整页彩色照片，已按原图保留，封面文字不可直接编辑。")
     if (scan_key and page.mode=='scan' and (page.lines or page.tables) and
         len(page.lines)<=500 and sum(len(g.cells) for g in page.tables)<=300 and
         all(not c.pictures and not c.nested for g in page.tables for c in g.cells.values()) and

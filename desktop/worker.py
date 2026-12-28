@@ -6,9 +6,20 @@ import sys
 from contextlib import ExitStack,contextmanager
 
 LABELS={'local':'本地转换','efficient':'Word 快速精校','calibrate':'Word 完整精校',
-        'independent':'LibreOffice 独立精校'}
+        'independent':'LibreOffice 独立精校','cross':'Word + LibreOffice'}
 
 def select_mode(requested,stack):
+    if requested=='cross':
+        from paperword.cross_office import CrossOffice
+        try:
+            pair=stack.enter_context(CrossOffice())
+        except RuntimeError:
+            # For desktop queues report the actual mode, even on a machine
+            # that only has the built-in converter.
+            return 'local',None
+        if len(pair.sessions)==2:return 'cross',pair
+        session=pair.sessions[0]
+        return ('efficient' if session.name=='Microsoft Word' else 'independent'),session
     """Only auto may choose a different renderer, and only before conversion."""
     if requested!='auto':return requested,None
     from paperword.word import WordSession
@@ -66,6 +77,9 @@ def run():
     p.add_argument('--gpu',action='store_true')
     p.add_argument('--formula-images',action='store_true')
     p.add_argument('--editable-math',action='store_true')
+    p.add_argument('--chart-data',action='store_true')
+    p.add_argument('--native-chart',action='store_true')
+    p.add_argument('--inplace-charts',action='store_true')
     p.add_argument('--photo',action='store_true')
     p.add_argument('--plain-images',action='store_true',help='直接导入的图片跳过纸面透视与弯曲校正')
     p.add_argument('--ocr-language',default='zh',choices=['zh','ja','ru','ko','auto'])
@@ -149,7 +163,9 @@ def job(args,send,session=None):
             settings=Options(pages=None if photo else args.pages,workers=0,ocr='auto' if args.ocr in ('draft','smart') else args.ocr,
                              goal=getattr(args,'goal','faithful'),gpu=getattr(args,'gpu',False),
                              ocr_language=getattr(args,"ocr_language","zh"),formula_images=args.formula_images,editable_math=args.editable_math,
-                             photo=photo or args.photo,rectify_photo=not (photo and args.plain_images),**opts)
+                             photo=photo or args.photo,rectify_photo=not (photo and args.plain_images),
+                             chart_data=getattr(args,'chart_data',False),native_chart=getattr(args,'native_chart',False),
+                             inplace_charts=getattr(args,'inplace_charts',False),**opts)
             data=convert(input_pdf,docx,options=settings,progress=progress,stage=stage,proof_output=printed,office=office)
         stage("review")
         data.update(source=source.name,source_hash=source_hash,output_hash=digest(docx),mode=mode,requested_mode=args.mode,ocr_mode=args.ocr,
@@ -164,6 +180,13 @@ def job(args,send,session=None):
         _write(report,lambda f:f.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8'),False)
         checks=data['audit']
         rows=['女娲 复核清单',source.name,'金额、数量、技术参数、印章和表格归属请对照原件核实。','']
+        calibration=data.get('calibration',{})
+        conflicts=calibration.get('disagreement',[])
+        if args.mode=='cross':
+            if mode!='cross':rows.append('未能同时启动两款软件，本次使用'+LABELS[mode]+'。')
+            else:
+                rows.append('分别回印了 Word 和 LibreOffice。预览使用 Word 成稿。')
+                if conflicts:rows.append('两款软件分页不同的原稿页：'+ '、'.join(map(str,conflicts)))
         if args.mode=='auto':
             rows.append('本次自动选择了'+LABELS[mode]+'。')
             if mode=='local':rows.append('未能启动桌面排版软件，本次未核验实际分页。')
@@ -185,11 +208,12 @@ def job(args,send,session=None):
                  'column-review':'分栏复读，请核对文字或数字','line-recovered':'低置信行已复读，请核对',
                  'stamp-image-only':'印章文字仅保留原图',
                  'figure-label':'图内可编辑标签，请检查拼写和位置',
+                 'graphics-review':'图形完整性待核对',
                  'overlap-price':'金额与前文重叠，已分开，请核对',
                  'decimal-confirmed':'小数点已按合计或复读校正，请核实','decimal-review':'小数点有疑问，请核实',
                  'balance-mismatch':'本行收支与前后余额不符，请对照原件',
                  'cell-recovered':'补回单元格','cell-disagreement':'两次识别不一致','unread-line':'疑似漏行','link-review':'核对网址','mixed-script':'核对混用字母','toc-index':'核对目录编号'}
-        count=0
+        count=len(conflicts)
         appendix=[]
         for page in data['pages']:
             if not checks.get('printed') and any(r.get('estimated_overflow') for r in page.get('regions',())):
@@ -243,6 +267,7 @@ def job(args,send,session=None):
         _write(notes,lambda f:f.write_text('\n'.join(rows),encoding='utf-8-sig'),False)
         regions=[r for pg in data['pages'] for r in pg.get('regions',())]
         send(event='done',file=str(docx),notes=str(notes),report=str(report),count=count,mode=mode,renderer=LABELS[mode],
+             pageConflicts=len(conflicts),crossPages=calibration.get('viewer_totals'),
              assessment=data.get('quality'),gpuUsed=any(r.get('detector_provider')=='directml' for r in regions),
              gpuFallback=any(r.get('gpu_fallback') for r in regions),
              quality=next((v['text'] for v in flags if v.get('reason')=='photo-quality'),''),

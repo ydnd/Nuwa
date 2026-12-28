@@ -147,7 +147,7 @@ def write_paragraph(doc,lines,normal):
     previous=''
     for line in lines:
         for group in parts(line):
-            for _,tokens in groupby(group,lambda t:(round(t.size*2),t.font,t.bold,t.color,t.highlight,t.inline_math)):
+            for _,tokens in groupby(group,lambda t:(round(t.size*2),t.font,t.bold,t.italic,t.color,t.highlight,t.inline_math)):
                 run=list(tokens)
                 if run[0].inline_math:
                     for t in run:p._p.append(parse_xml(t.inline_math))

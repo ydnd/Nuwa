@@ -30,16 +30,27 @@ def twips(pt):
     return round(pt*20)
 
 
-def floating(p,pic,*,relative=False):
+def picture_batch():
+    return True
+
+
+def floating(p,pic,*,relative=False,drawing_id=None):
     b=pic.box
-    shape=p.add_run().add_picture(BytesIO(pic.data),Pt(b.w),Pt(b.h))
-    a=shape._inline
+    run=p.add_run()
+    if drawing_id is None:
+        a=run.add_picture(BytesIO(pic.data),Pt(b.w),Pt(b.h))._inline
+    else:
+        from docx.oxml.shape import CT_Inline
+        rid,image=run.part.get_or_add_image(BytesIO(pic.data))
+        cx,cy=image.scaled_dimensions(Pt(b.w),Pt(b.h))
+        a=CT_Inline.new_pic_inline(drawing_id,rid,image.filename,cx,cy)
+        run._r.add_drawing(a)
     if pic.kind in ('math-block','diagonal-watermark'):
         a.docPr.set('descr','独立公式原图' if pic.kind=='math-block' else '斜向水印')
     a.tag=qn("wp:anchor")
     if pic.kind=='signature-appearance':
         a.docPr.set('descr','PDF 签名的可见外观，数字签名请在原 PDF 中验证')
-    for k,v in dict(simplePos=0,relativeHeight=251658240,behindDoc=int(pic.kind not in ("red-ink","detail","signature-appearance")),
+    for k,v in dict(simplePos=0,relativeHeight=0 if pic.kind=='paper-fill' else 251658240,behindDoc=int(pic.kind not in ("red-ink","detail","signature-appearance","foreground-illustration")),
                     locked=0,layoutInCell=0,allowOverlap=1,distT=0,distB=0,distL=0,distR=0).items():
         a.set(k,str(v))
     a.insert(0,OxmlElement("wp:simplePos",attrs={"x":"0","y":"0"}))
@@ -60,7 +71,7 @@ def run_properties(font,bold,color,highlight,half_points,scale):
     run.font.name=font if font.isascii() else "Times New Roman"
     pr=run._r.get_or_add_rPr()
     locale={"Meiryo":"ja-JP","MS PGothic":"ja-JP","Malgun Gothic":"ko-KR"}.get(font)
-    pr.rFonts.set(qn("w:eastAsia"),font if locale or not font.isascii() else "宋体")
+    pr.rFonts.set(qn("w:eastAsia"),font if locale or not font.isascii() or font=='Segoe UI Symbol' else "宋体")
     if locale:
         pr.append(tag("lang",eastAsia=locale,val=locale))
     run.bold=bold
@@ -77,9 +88,15 @@ def run_properties(font,bold,color,highlight,half_points,scale):
 def styled(run,t,size,scale=100):
     pr=run_properties(t.font,t.bold,t.color,t.highlight,max(4,min(800,round(2*size))),scale)
     run._r.insert(0,deepcopy(pr))
+    if t.rise:
+        run._r.rPr.insert_element_before(tag("position",val=t.rise),"w:sz","w:szCs")
+    if t.italic:
+        run.italic=True
 
 
 def width(t):
+    if t.measured_advance is not None:
+        return t.measured_advance
     if t.font=='SimSun':
         return t.size*sum(.5 if ord(ch)<128 else 1 for ch in t.text)
     return t.size*sum(.28 if c in " .,il:;!'|" else .54 if ord(c)<256 or 0x400<=ord(c)<=0x52f else 1 for c in t.text)
@@ -97,7 +114,12 @@ def parts(line):
         yield group
 
 
-def write_line(p,line,limit,in_cell=False,shrink=1,stretch=1.0):
+def write_line(p,line,limit,in_cell=False,shrink=1,stretch=1.0,*,framed=False):
+    if not in_cell and line.section_gap is not None:
+        j=line.section_gap
+        if 0<j<len(line.tokens)-1 and line.tokens[j].text.isspace():
+            # Use the source x-coordinate as a tab stop after the section number.
+            line=replace(line,tokens=line.tokens[:j]+line.tokens[j+1:])
     if not in_cell and any(t.field_fill for t in line.tokens):
         # Padded labels often use half-em blanks in a CJK font. Proportional
         # Latin spaces in Word misalign the right edges of adjacent blanks.
@@ -145,6 +167,8 @@ def write_line(p,line,limit,in_cell=False,shrink=1,stretch=1.0):
                     else:stops.add_tab_stop(pos)
                 run=p.add_run()
                 if leader:run.font.size=Pt(group[0].size)
+                if line.outline_level is not None and group[0].bold:
+                    styled(run,group[0],group[0].size)
                 run.add_tab()
         measured=group[-1].box.right-x
         available=limit if in_cell else limit-x
@@ -158,7 +182,7 @@ def write_line(p,line,limit,in_cell=False,shrink=1,stretch=1.0):
         scale=max(55,min(135,round(100*ratio*stretch)))
         if 99<=scale<=101:
             scale=100
-        for _,tokens in groupby(group,lambda t:(round(t.size*2),t.font,t.bold,t.color,t.field_fill,t.highlight,t.field_dotted,t.inline_math)):
+        for _,tokens in groupby(group,lambda t:(round(t.size*2),t.font,t.bold,t.italic,t.color,t.field_fill,t.highlight,t.field_dotted,t.inline_math,t.rise)):
             row=list(tokens)
             if row[0].inline_math:
                 from docx.oxml import parse_xml
@@ -175,7 +199,14 @@ def write_line(p,line,limit,in_cell=False,shrink=1,stretch=1.0):
                 run._r.rPr.append(tag("shd",val="clear",fill=row[0].field_fill))
                 continue
             text="".join(t.text for t in row)
-            styled(p.add_run(text),row[0],row[0].size*shrink,scale)
+            run=p.add_run(text)
+            # At 100% Word may round the advance of each CJK character up.
+            # Use explicit tracking on near-full rows in a closed frame.
+            fit=framed and scale>=98 and bool(text.strip())
+            styled(run,row[0],row[0].size*shrink,min(scale,99) if fit else scale)
+            if fit:
+                props=run._r.rPr
+                props.find(qn('w:w')).addprevious(tag('spacing',val=3))
 
 
 def paragraph_indent(box,lines):
@@ -242,6 +273,35 @@ def position_cell(p,c,box,lines,wrap_guard=False):
     return True
 
 
+def _tabbed_lines(p,box,lines):
+    groups=[]
+    for line in lines:
+        spans=[]
+        for part in parts(line):
+            run=[t for t in part if t.text.strip()]
+            if not run:continue
+            left=run[0].box.left-box.left-2
+            if left< -3 or run[-1].box.right>box.right+1:return False
+            segment=part[part.index(run[0]):part.index(run[-1])+1]
+            spans.append((max(0,left),replace(line,box=run[0].box.union(run[-1].box),tokens=segment)))
+        if not spans or len(spans)>12:return False
+        groups.append(spans)
+    host=_Cell(p._p.getparent(),p._parent)
+    for j,spans in enumerate(groups):
+        para=p if not j else host.add_paragraph()
+        para.alignment=Align.LEFT
+        fmt=para.paragraph_format
+        fmt.line_spacing=Pt(min(max(t.size for _,t in spans)*1.24,(box.h-1)/len(lines)))
+        fmt.left_indent=Pt(spans[0][0])
+        for i,(offset,segment) in enumerate(spans):
+            if i:
+                fmt.tab_stops.add_tab_stop(Pt(offset))
+                para.add_run().add_tab()
+            stop=spans[i+1][0] if i+1<len(spans) else box.w-3
+            write_line(para,segment,max(5,stop-offset),True,stretch=.98)
+    return True
+
+
 def cell_text(p,c,box,tight=False,flow=False,position=False):
     if c.nested is not None:
         host=_Cell(p._p.getparent(),p._parent)
@@ -267,6 +327,7 @@ def cell_text(p,c,box,tight=False,flow=False,position=False):
         return
     fmt=p.paragraph_format
     lines=as_lines(c.tokens)
+    if c.tabbed and lines and not c.pictures and _tabbed_lines(p,box,lines):return
     if (position or paragraph_indent(box,lines) is not None) and position_cell(p,c,box,lines,position=='guard'):
         return
     # Dense grids need a compact baseline, but the separately measured
@@ -293,6 +354,14 @@ def cell_text(p,c,box,tight=False,flow=False,position=False):
                 last=line
             return
     if not lines and not c.pictures:
+        if box.h<9 and c.fill and not flow:
+            # A short decorative band should not expand a dense report
+            # by the default body font height. Allow the cell to grow on edit.
+            size=max(2,round((box.h-1)*1.5))
+            p._p.get_or_add_pPr().append(deepcopy(run_properties("宋体",False,"000000","",size,100)))
+            fmt.line_spacing=Pt(max(1,box.h-1))
+            fmt.line_spacing_rule=WD_LINE_SPACING.AT_LEAST
+            return
         # Set the paragraph mark too: native Word typing and inserted rows
         # inherit it. A minimum, not exact leading, leaves room for pastes.
         size=9 if box.w<115 and box.h<40 else 10
@@ -303,12 +372,23 @@ def cell_text(p,c,box,tight=False,flow=False,position=False):
         p.alignment=Align.CENTER
         return
     centered=not lines or abs(median(l.box.x for l in lines)-box.x)<max(3,.07*box.w)
+    if c.painted_edges and lines and all(l.box.left-box.left<3 for l in lines):
+        centered=False
     p.alignment=Align.CENTER if centered else Align.LEFT
     if lines and not centered:
         if all(l.box.right>box.right-8 and l.box.left>box.left+10 for l in lines):
             p.alignment=Align.RIGHT
         else:
             fmt.left_indent=Pt(max(0,min(6,min(l.box.left for l in lines)-box.left-2)))
+    if (not lines and len(c.pictures)==1 and c.pictures[0].kind=='cell-image'
+            and box.h>=8 and box.w>=8):
+        # Bound the inline image's paragraph mark as well as the image.
+        # Otherwise Writer adds a full body line to every short raster row.
+        fmt.line_spacing=Pt(box.h-1)
+        run=p.add_run()
+        run.font.size=Pt(1)
+        run.add_picture(BytesIO(c.pictures[0].data),Pt(box.w-3.5),Pt(box.h-2))
+        return
     for pic in c.pictures:
         ratio=min(1,(box.w-4)/pic.box.w,(box.h-4)/pic.box.h)
         if ratio<=0:
@@ -359,6 +439,8 @@ def signed_lines(p,c,box):
 
 
 def table(doc,g,adjust,signatures=()):
+    from .long_layout import dense_data
+    compact=dense_data(g)
     if (g.origin=='vector' and not g.continued and g.cols<=5 and g.rows>=20
             and g.box.h>620 and not any(c.down>1 or c.across not in (1,g.cols) or c.nested for c in g.cells.values())):
         adjust={'tight':.98,'position':True,**adjust}
@@ -410,8 +492,18 @@ def table(doc,g,adjust,signatures=()):
                 props.append(borders)
             if c.fill:
                 props.append(tag("shd",val="clear",fill=c.fill))
-            props.append(tag("vAlign",val="top" if c.nested else "center"))
+            align="top" if c.nested else "center"
+            if c.painted_edges and c.down>1 and c.tokens and not c.pictures:
+                upper=min(t.box.top for t in c.tokens)-b.top
+                lower=b.bottom-max(t.box.bottom for t in c.tokens)
+                if upper+4<lower and upper<6:align="top"
+                elif lower+4<upper and lower<6:align="bottom"
+            props.append(tag("vAlign",val=align))
             p=Paragraph(tc.p_lst[0],t)
+            if compact and not c.tokens and not c.nested and not c.pictures and b.h<=12:
+                spacer(p,4)
+                j+=c.across
+                continue
             if c.row==i:
                 if not (signatures and any(b.contains(s.x,s.y) for s in signatures) and signed_lines(p,c,b)):
                     cell_text(p,c,b,adjust.get("tight",False),adjust.get("flow",False),adjust.get('position',False))
@@ -473,6 +565,12 @@ def folio(sec,page):
 
 def blocks(page):
     items=sorted(page.lines+page.tables,key=lambda o:o.box.top)
+    if any(r.get('type')=='fixed-pitch-rows' for r in page.regions):
+        # Whitespace in a typewritten schedule is data. A double-spaced
+        # group otherwise reserves the double gap even after its final row.
+        for obj in items:
+            yield obj if isinstance(obj,Grid) else [obj]
+        return
     group=[]
     for obj in items:
         if group and isinstance(obj,Line) and not obj.equation and not group[-1].equation:
@@ -546,11 +644,25 @@ def build(pages,corrections=None,*,editable=False):
             page.warnings.append("此页含定位元素，保留原有排版。")
         anchor=doc.add_paragraph()
         spacer(anchor,1)
-        for pic in page.pictures:
-            floating(anchor,pic)
+        # No other drawing is inserted inside this loop. Re-read the story's
+        # highest id after every batch to include charts and inline drawings.
+        start=anchor.part.next_id if len(page.pictures)>1 and picture_batch() else None
+        for offset,pic in enumerate(page.pictures):
+            floating(anchor,pic,drawing_id=None if start is None else start+offset)
         if page.labels:
+            from .body_flow import write as body_flow
+            if not editable and body_flow(doc,anchor,page):
+                continue
             from .labels17 import write as write_labels
             write_labels(anchor,page)
+        for info in page.regions:
+            if info.get('type')=='editable-cluster':
+                from .cluster_writer import insert as insert_group
+                insert_group(anchor,info)
+        if any(r.get('type')=='facing-tables' for r in page.regions):
+            from .evidence_layout import facing_tables
+            facing_tables(doc,page)
+            continue
         if any(r.get('type')=='vision-frames' for r in page.regions):
             from .scanlayout import write as write_frames
             write_frames(doc,page)
@@ -562,6 +674,8 @@ def build(pages,corrections=None,*,editable=False):
             continue
         cursor=1+sec.top_margin.pt
         changes=(corrections or {}).get(page.number,{})
+        callout=next((r['callout'] for r in page.regions
+                      if r.get('type')=='vector-background' and r.get('callout')),None)
         # Reserve a small amount of horizontal space for different font metrics.
         # Only long specifications and densely filled forms need the extra room.
         rule_only=(page.mode=='mixed' and page.pictures and
@@ -575,6 +689,8 @@ def build(pages,corrections=None,*,editable=False):
                     max(l.box.bottom for l in page.lines)>=page.height*.88 and
                     (used>=page.height*.45 or sum('  ' in l.text for l in page.lines)>=6))
         layout=next((r for r in page.regions if r['type']=='reading-columns'),None)
+        from .long_layout import pair_map
+        pairs=pair_map(page) if not layout and not editable and not joined else {}
         if layout:
             from .columns import write_columns
             flow=[[line] for line in page.lines]
@@ -587,6 +703,16 @@ def build(pages,corrections=None,*,editable=False):
                 continue
             adjust=changes.get(index,{})
             if isinstance(item,Grid):
+                if id(item)in pairs:
+                    twins=pairs[id(item)]
+                    if twins:
+                        from .long_layout import pair
+                        gap=max(0,min(g.box.top for g in twins)-cursor)
+                        if gap>=1:spacer(doc.add_paragraph(),gap)
+                        cursor+=gap+pair(doc,*twins,page.width)
+                    continue
+                if not joined and any(r['type']=='section-fit' and r['route']=='notes' for r in page.regions):
+                    adjust={'tight':.94,'height':.97,**adjust}
                 if item.origin=='vector' and (dense_grid or dense_form):
                     adjust={'tight':.95,**adjust}
                 gap=item.box.top+adjust.get("y",0)-cursor
@@ -608,6 +734,8 @@ def build(pages,corrections=None,*,editable=False):
             y=first.box.top-max(0,pitch-first.size*1.1)*.78+adjust.get("y",0)
             pitch+=adjust.get("pitch",0)
             p=doc.add_paragraph()
+            if len(item)==1 and first.outline_level is not None:
+                p._p.get_or_add_pPr().append(tag('outlineLvl',val=first.outline_level))
             fmt=p.paragraph_format
             fmt.line_spacing=Pt(pitch)
             fmt.space_before=Pt(max(0,y-cursor))
@@ -618,7 +746,11 @@ def build(pages,corrections=None,*,editable=False):
                 if i:
                     p.add_run().add_break()
                 default=.95 if dense_form and (len(line.text)>=12 or line.box.w>page.width*.5) else 1.
-                write_line(p,line,page.width,stretch=adjust.get("stretch",{}).get(i,default))
+                framed=(callout is not None and callout[1]<=line.box.top and line.box.bottom<=callout[3]
+                        and line.box.left>=callout[0] and 0<=callout[2]-line.box.right<line.size
+                        and line.box.w>.8*(callout[2]-callout[0])
+                        and 9<=line.size<=12 and len(re.findall('[一-鿿]',line.text))>=12)
+                write_line(p,line,page.width,stretch=adjust.get("stretch",{}).get(i,default),framed=framed)
             cursor=max(y,cursor)+len(item)*pitch
         if editable and not joined:
             available=page.height-max(bottom,page.height-page.footer.box.top if page.footer else 0)

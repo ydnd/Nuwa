@@ -47,7 +47,7 @@ jobs:
     if: >-
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       github.repository_owner_id == '127937198' && github.actor_id == '127937198' &&
-      startsWith(github.event.head_commit.message, 'Release v1.0.1-beta')
+      startsWith(github.event.head_commit.message, 'Release v1.1.0-beta')
     runs-on: windows-latest
     timeout-minutes: 35
     outputs:
@@ -77,13 +77,13 @@ jobs:
         id: verify
         run: |
           $setup = Get-Item .\results\release\Nuwa-Setup-x64.exe
-          if ($setup.VersionInfo.ProductVersion -ne 'v1.0.1 beta') { throw 'Unexpected setup version' }
+          if ($setup.VersionInfo.ProductVersion -ne 'v1.1.0 beta') { throw 'Unexpected setup version' }
           $app = Join-Path $env:LOCALAPPDATA 'Programs\Nuwa'
           if (Test-Path -LiteralPath $app) { throw 'Expected a clean runner' }
           $installer = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -PassThru -Wait -WindowStyle Hidden
           if ($installer.ExitCode -ne 0) { throw "Setup failed ($($installer.ExitCode))" }
           $desktop = Get-Item -LiteralPath (Join-Path $app '女娲.exe')
-          if ($desktop.VersionInfo.ProductVersion -ne 'v1.0.1 beta') { throw 'Unexpected desktop version' }
+          if ($desktop.VersionInfo.ProductVersion -ne 'v1.1.0 beta') { throw 'Unexpected desktop version' }
           .\.venv\Scripts\python.exe -X utf8 -c "from desktop.make_setup import check_installed; import sys; check_installed(sys.argv[1])" "$app"
           if ($LASTEXITCODE -ne 0) { throw 'Installed license and runtime verification failed' }
           $engine = Join-Path $app 'PaperWordEngine\PaperWordEngine.exe'
@@ -106,7 +106,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    name: Publish v1.0.1-beta
+    name: Publish v1.1.0-beta
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -132,12 +132,12 @@ jobs:
           cat > notes.md <<'NOTES'
           女娲把 PDF 和照片转换为可编辑的 Word 文档。普通转换在本机运行，无需安装 Python 或 Office。
 
-          ## 许可与隐私修正
-          - 在各工作进程创建推理会话前关闭 ONNX Runtime 遥测。系统和外部办公软件的诊断设置保持不变。
-          - 补齐 PDFium 及其依赖许可、模型与 Rust 声明，随包提供 GEOS 对应源码。新增代码签名政策和隐私说明。
-          - Windows 安装包采用 CPU 推理，不再随附 DirectML 和未使用的 FFmpeg 视频插件。
+          ## 编辑和排版
+          - 高保真模式可把部分多栏正文组合为段落，修改时文字在栏内重排。规则的数字行优先使用原生单元格。图注、复杂表头等仍可能保留定位文字。
+          - 改善彩色图表、流程图、长报告页脚和复杂公式。新增「原位编辑图表（实验）」和可选的 Word 与 LibreOffice 交叉精校。
+          - 增删内容后可能自然续页。处理复杂文件可能耗时更长。建议逐页复核图文位置、数据和公式。
 
-          **从 最初的 beta 升级**　请先保存文档并退出女娲，在 Windows 设置中卸载旧版后再安装，避免残留旧组件。原件、成稿和本机修订记录会保留。
+          **升级**　请先保存文件并退出女娲。使用最初的 v1.0.0 beta 时，请先卸载旧版，再运行新版安装程序。原件、成稿和本机修订记录会保留。
 
           ## 安装
           1. 在下方 **Assets** 下载 **Nuwa-Setup-x64.exe**，双击安装。
@@ -153,10 +153,10 @@ jobs:
 
           旧书竖排、低清照片、混排文字、公式和密集表格仍可能出现识别或分页差异。请对照原件核对金额、编号和签章。
 
-          **English** · Download **Nuwa-Setup-x64.exe** for Windows 10/11 x64. Uninstall the original beta first. This CPU build includes offline OCR for five languages and the missing PDFium notices. It disables ONNX Runtime telemetry before creating inference sessions. The installer is unsigned.
+          **English** · Download **Nuwa-Setup-x64.exe** for Windows 10/11 x64. This update improves multi-column text editing, numeric tables, charts and equations. It includes optional cross-checks with Word and LibreOffice and offline OCR for five languages. Close Nuwa before updating. Uninstall v1.0.0 beta first if present. The installer is unsigned.
 
           NOTES
           printf '[使用指南](https://github.com/%s/blob/%s/docs/guide.md) · [English](https://github.com/%s/blob/%s/docs/en.md)\n\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> notes.md
           printf '[Code signing policy](https://github.com/%s/blob/%s/docs/code-signing.md) · [Privacy policy](https://github.com/%s/blob/%s/docs/privacy.md) · [Third-party notices](https://github.com/%s/blob/%s/THIRD_PARTY.md)\n\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> notes.md
           printf '**SHA-256**\n\n    %s\n' "$EXPECTED" >> notes.md
-          gh release create v1.0.1-beta "$file" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "女娲 v1.0.1 beta" --notes-file notes.md
+          gh release create v1.1.0-beta "$file" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "女娲 v1.1.0 beta" --notes-file notes.md

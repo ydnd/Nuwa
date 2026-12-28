@@ -77,11 +77,53 @@ def column_groups(page,layout):
         return [[Line(t.box,[t]) for t in sorted(c,key=lambda t:t.box.y)] for c in cols]
     return [as_lines(c) for c in cols]
 
+def column_leading(page,layout,groups):
+    """Choose a safe source pitch only when normal leading would enter the footer."""
+    if (not page.footer or layout['end']!=len(page.lines) or len(groups)!=2
+            or any(layout.get(k) for k in ('art','scan','tracks','native_zones'))
+            or page.mode!='text' or page.tables or page.labels
+            or any(pic.kind!='header-rule' for pic in page.pictures)
+            or min(map(len,groups))<24):
+        return 1.14
+    limit=page.footer.box.top-2
+    lines=[line for col in groups for line in col]
+    if max(l.box.bottom for l in lines)>limit or any(t.confidence is not None or t.rotated
+            or t.field_fill or t.inline_math for l in lines for t in l.tokens):return 1.14
+    def end(factor):
+        bottom=0
+        for col in groups:
+            y=0
+            for l in col:
+                y=max(l.box.top,y)+max(4,l.size*factor)
+            bottom=max(y,bottom)
+        return bottom
+    if end(1.14)<=limit:return 1.14
+    pitch=[(z.box.top-a.box.top)/a.size for col in groups for a,z in zip(col,col[1:])
+           if a.size>0 and abs(a.size-z.size)<.08*a.size]
+    if len(pitch)<.7*len(lines):return 1.14
+    proposal=median(pitch)
+    if not 1.065<=proposal<1.14:return 1.14
+    factor=max(1.08,proposal-.008)
+    return factor if end(factor)<=limit else 1.14
+
+
 def write_columns(doc,page,layout,cursor):
     from .writer import spacer,tag,write_line
     from docx.shared import Pt
     from docx.oxml.ns import qn
-    groups=column_groups(page,layout)
+    groups=page.equation_columns or column_groups(page,layout)
+    leading=column_leading(page,layout,groups)
+    if (not page.equation_columns and len(groups)==2 and page.footer and not page.tables
+            and not page.pictures and min(map(len,groups))>=46
+            and max(l.box.bottom for col in groups for l in col)>.9*page.height
+            and all(not t.rotated and not t.inline_math and t.confidence is None
+                    for col in groups for l in col for t in l.tokens)):
+        from .native_zones import _measure
+        for col in groups:
+            for line in col:
+                for t in line.tokens:
+                    if t.font=='Times New Roman' and len(t.text)==1:_measure(t)
+        leading=min(leading,1.095)
     if layout.get('art'):
         from .native14 import space_latin
         from types import SimpleNamespace
@@ -107,7 +149,9 @@ def write_columns(doc,page,layout,cursor):
         for index,line in enumerate(lines):
             p=cell.paragraphs[0] if index==0 else cell.add_paragraph()
             fmt=p.paragraph_format
-            lead=max(4,line.size*(1.09 if layout.get('art') else 1.14))
+            lead=max(4,line.size*(1.09 if layout.get('art') else leading))
+            if line.equation:
+                lead=max(lead,line.box.h+4,line.size*1.55)
             if layout.get('scan'):
                 lead=max(5,min(lead,line.box.h*1.01))
             offset=max(0,line.box.left-x)
@@ -115,6 +159,10 @@ def write_columns(doc,page,layout,cursor):
             fmt.line_spacing=Pt(lead)
             fmt.space_before=Pt(max(0,line.box.top-pos))
             pos=max(pos,line.box.top)+lead
-            write_line(p,line,max(5,width-offset-1),True,stretch=.98)
+            if line.equation:
+                from .math_columns import emit
+                emit(p,line,x)
+            else:
+                write_line(p,line,max(5,width-offset-1),True,stretch=.98)
         end=max(end,pos)
     return end

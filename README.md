@@ -13,10 +13,10 @@
 </p>
 
 <h3 align="center">
-  <a href="../../releases/download/v1.0.1-beta/Nuwa-Setup-x64.exe">⬇ 下载 Windows 版 · x64</a>
+  <a href="../../releases/download/v1.1.0-beta/Nuwa-Setup-x64.exe">⬇ 下载 Windows 版 · x64</a>
 </h3>
 <p align="center">
-  v1.0.1 beta · 539 MiB · 安装包未签名，请核对 <a href="../../releases/tag/v1.0.1-beta">发布页 SHA-256</a><br>
+  v1.1.0 beta · 安装包未签名，请核对 <a href="../../releases/tag/v1.1.0-beta">发布页 SHA-256</a><br>
   <a href="docs/guide.md#下载安装">安装指南</a> · <a href="docs/guide.md">使用教程</a> · <a href="docs/privacy.md">隐私说明</a> · <a href="docs/development.md">从源码运行</a>
 </p>
 
@@ -28,7 +28,7 @@
 
 ## 第一次使用
 
-1. **安装**　Windows 10 / 11 x64 需 .NET Framework 4.8 或更高版本，预留 1 GB 空间。只需下载并安装 [`Nuwa-Setup-x64.exe`](../../releases/download/v1.0.1-beta/Nuwa-Setup-x64.exe)，已内置离线识别模型。从最初的 beta 升级时，请[先卸载旧版](docs/guide.md#安装与打开)。
+1. **安装**　Windows 10 / 11 x64 需 .NET Framework 4.8 或更高版本，预留 1 GB 空间。只需下载并安装 [`Nuwa-Setup-x64.exe`](../../releases/download/v1.1.0-beta/Nuwa-Setup-x64.exe)，已内置离线识别模型。从最初的 beta 升级时，请[先卸载旧版](docs/guide.md#安装与打开)。
 2. **转换**　拖入一个或多个 PDF、JPG、PNG，点「开始转换」。默认在原件旁为每个输入生成一份 DOCX。遇到同名文件会自动编号。
 3. **复核**　双击已完成的文件，查看「质量与复核」标记的页面。选中段落或单元格修改，按 **Ctrl + S** 另存修订稿。评分用来安排复核顺序，不能当作识别准确率。
 
@@ -40,6 +40,9 @@
 </details>
 
 ## 保留原样，还是方便修改？
+
+**v1.1.0 beta** 支持在更多多栏报告中连续改写正文。列位置清晰的统计数据会优先还原为 Word 单元格。遇到图例、页眉或复杂表头，仍可能保留定位文字。[查看本版变化](docs/release.md)
+
 
 | 你要处理的文档 | 转换目标 | 转完重点检查 |
 | --- | --- | --- |

@@ -50,6 +50,10 @@ class Options:
     ocr_language: str = "zh"
     goal: str = "faithful"
     gpu: bool = False
+    chart_data: bool = False
+    native_chart: bool = False
+    cross: bool = False
+    inplace_charts: bool = False
 
     def __post_init__(self):
         if self.goal not in ("faithful","editable"):
@@ -59,9 +63,9 @@ class Options:
             raise ValueError("只能选择一种公式模式")
         if self.fast_recognizer and (self.recognizer or self.cache):
             raise ValueError("智能加速使用标准模型复核，不支持指定第二个识别器或缓存")
-        if self.independent and self.efficient:
+        if sum((self.independent,self.efficient,self.cross))>1 or self.cross and self.quick:
             raise ValueError("请只选择一种校正模式")
-        if self.independent or self.efficient:
+        if self.independent or self.efficient or self.cross:
             object.__setattr__(self,'calibrate',True)
         if self.ocr not in ("auto", "off", "always") or self.images not in ("auto", "keep"):
             raise ValueError("无效的 OCR 或插图模式")
@@ -227,10 +231,14 @@ def convert(source, output=None, *, options=None, report=None, overwrite=False, 
             raise FileExistsError(f"{path} 已存在，如需覆盖请指定 --force")
     options=options or Options()
     if office is not None:
-        required='LibreOffice' if options.independent else 'Microsoft Word'
+        required='Word + LibreOffice' if options.cross else 'LibreOffice' if options.independent else 'Microsoft Word'
         if not (options.calibrate or options.quick) or getattr(office,'name',None)!=required:
             raise ValueError('排版会话与所选校正模式不匹配')
     args=source,output,options,report,overwrite,progress,proof_output,stage
+    if options.cross and office is None:
+        from .cross_office import CrossOffice
+        with CrossOffice() as pair:
+            return _convert(*args,pair)
     if options.independent and office is None:
         from .office import LibreOffice
         from concurrent.futures import ThreadPoolExecutor
@@ -267,7 +275,14 @@ def _convert(source,output,options,report,overwrite,progress,proof_output,stage,
                 from .word import WordSession
                 renderer=WordSession(options.word_workers)
             with _pdf_lock,renderer as session:
-                if options.goal=='editable':
+                joint=options.cross and len(session.sessions)==2
+                if options.cross and not joint:
+                    session=session.sessions[0]
+                if joint:
+                    from .cross_office import calibrate_pair
+                    doc,data['calibration']=calibrate_pair(source,pages,doc,session.sessions,tmp,proof,
+                                                           editable=options.goal=='editable')
+                elif options.goal=='editable':
                     # Fidelity trials would put the source line breaks back.
                     result=session.render(doc,Path(tmp),'flow',len(doc.sections))
                     renders=1
@@ -279,11 +294,13 @@ def _convert(source,output,options,report,overwrite,progress,proof_output,stage,
                     if proof:
                         import shutil
                         shutil.copyfile(result.path,proof)
-                elif options.efficient or options.independent:
+                elif options.efficient or options.independent or options.cross:
                     from .efficient import fast_calibrate
                     doc,data['calibration']=fast_calibrate(source,pages,doc,session,proof)
                 else:
                     doc,data["calibration"]=calibrate(source,pages,doc,session,quick=options.quick,proof=proof)
+            if options.cross and not joint:
+                data["calibration"].update(cross_fallback=True,renderer=session.name)
             if data["calibration"].get("restored_pages"):
                 data["pages"]=[p.report() for p in pages]
         if stage:stage("audit")
@@ -294,7 +311,12 @@ def _convert(source,output,options,report,overwrite,progress,proof_output,stage,
             import shutil
             _write(Path(proof_output),lambda f:shutil.copyfile(proof,f),overwrite)
             data['proof_file']=Path(proof_output).name
-    from .quality import assess
+    if options.chart_data or options.native_chart:
+        from .chart_data import append
+        data['chart_data_rows']=append(doc,pages,native=options.native_chart)
+        data['native_chart']=options.native_chart
+    from .quality import assess,graphics_review
+    graphics_review(data)
     data["quality"]=assess(data)
     if stage:stage("save")
     _write(output,doc.save,overwrite)
