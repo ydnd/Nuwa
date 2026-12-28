@@ -67,3 +67,7 @@
 [开发指南与 Python 接口](docs/development.md) · [构建 Windows 安装包](docs/development.md#生成单文件安装程序) · [版本说明](docs/release.md) · [代码签名政策](docs/code-signing.md)
 
 自研代码采用 [Apache-2.0](LICENSE)。[第三方组件与模型](THIRD_PARTY.md)分别遵循上游条款。另见[数据使用偏好](CLAUDE.md)。
+
+## 社区交流
+
+[LINUX DO](https://linux.do/) · 真诚、友善、团结、专业的开发者社区
